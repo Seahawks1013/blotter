@@ -233,8 +233,8 @@ input[type=radio]:focus-visible, input[type=checkbox]:focus-visible { outline-of
 .error:empty { display: none; }
 
 /* New and edit form */
-body:is([data-view="new"], [data-view="edit"], [data-view="review"], [data-view="voice"]) .queue { display: none; }
-body:is([data-view="new"], [data-view="edit"], [data-view="review"], [data-view="voice"]) .shell { grid-template-columns: minmax(0, 1fr); }
+body:is([data-view="new"], [data-view="edit"], [data-view="review"], [data-view="voice"], [data-view="activity"]) .queue { display: none; }
+body:is([data-view="new"], [data-view="edit"], [data-view="review"], [data-view="voice"], [data-view="activity"]) .shell { grid-template-columns: minmax(0, 1fr); }
 .case-form { max-width: 860px; margin: 0 auto; }
 .case-form h1 { margin: 4px 0 20px; }
 fieldset { min-width: 0; margin-bottom: 20px; padding: 24px 28px 28px; border: 0; border-radius: var(--r-lg); background: var(--sheet); }
@@ -299,6 +299,27 @@ summary { width: fit-content; padding: 8px 0; font-weight: 600; cursor: pointer;
 .linked-title { font-weight: 700; }
 .why { margin-top: 4px; }
 .news { justify-self: start; padding: 0 8px; border-radius: 4px; background: var(--victim-bg); color: var(--victim); font-size: .8125rem; font-weight: 700; }
+
+/* History and activity */
+.activity { max-width: 760px; margin: 0 auto; }
+.activity h1 { margin-bottom: 4px; }
+.activity section { margin-top: 24px; padding: 20px 24px 8px; border-radius: var(--r-lg); background: var(--sheet); }
+.activity > .btn { margin-top: 20px; }
+.history .log { max-width: 68ch; }
+.log { margin-top: 8px; }
+.log > li { display: flex; gap: 12px; padding: 12px 0; }
+.log > li + li { border-top: 1px solid var(--line); }
+.history details .log > li:first-child { border-top: 1px solid var(--line); }
+.log > li > div { flex: 1; min-width: 0; }
+.log .who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.in-case { display: block; width: fit-content; padding: 4px 0; font-weight: 600; overflow-wrap: anywhere; }
+.changes { display: grid; gap: 4px; margin-top: 4px; font-size: .9375rem; }
+.changes li { overflow-wrap: anywhere; white-space: pre-line; }
+.what { margin-right: 8px; color: var(--ink-2); }
+.what::first-letter { text-transform: uppercase; }
+.changes del { margin-right: 8px; color: var(--ink-2); }
+.changes ins { font-weight: 600; text-decoration: none; }
+.topbar .quiet[aria-current] { background: var(--bar-hover); }
 
 /* Voice */
 .voice { max-width: 960px; margin: 0 auto; }
@@ -367,11 +388,13 @@ body[data-view="voice"] .toast { bottom: 172px; }
   .case-list a[aria-current]:not(:hover) { background: none; }
     .back { display: inline-flex; }
   .wide-only { display: none; }
-  body:is([data-view="list"], [data-view="case"]) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-  body:is([data-view="list"], [data-view="case"]) .tabbar { position: fixed; z-index: 9; inset: auto 0 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 8px; padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); border-top: 1px solid var(--line); background: var(--sheet); }
+  body:is([data-view="list"], [data-view="case"], [data-view="activity"]) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body:is([data-view="list"], [data-view="case"], [data-view="activity"]) .tabbar { position: fixed; z-index: 9; inset: auto 0 0; display: grid; grid-template-columns: 1fr 1fr auto 1fr; align-items: center; justify-items: center; gap: 4px; padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); border-top: 1px solid var(--line); background: var(--sheet); }
+  .tabbar a[aria-current] { color: var(--accent); }
+  .tabbar a.speak[aria-current] { color: var(--accent-ink); }
   .tabbar a { display: grid; justify-items: center; align-content: center; min-width: 72px; min-height: 56px; border-radius: var(--r); color: var(--ink-2); font-size: .875rem; font-weight: 600; text-decoration: none; }
   .tabbar a.speak { display: flex; align-items: center; gap: 8px; padding: 0 20px; border-radius: 28px; background: var(--accent); color: var(--accent-ink); font-size: 1rem; }
-  body:is([data-view="list"], [data-view="case"]) .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  body:is([data-view="list"], [data-view="case"], [data-view="activity"]) .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
   .text-btn, summary { min-height: 44px; }
   #main { padding: 12px 16px 48px; }
   .btn, .filters button, .facts select, input:not([type=radio], [type=checkbox]), select { min-height: 44px; }
@@ -435,6 +458,7 @@ body[data-view="voice"] .toast { bottom: 172px; }
   <div class="topbar-actions">
     <button type="button" class="btn quiet icon-btn" id="theme-btn" data-action="theme"></button>
     <button type="button" class="btn quiet account" id="account-btn" popovertarget="account-menu"></button>
+    <a class="btn quiet wide-only" href="#activity">Activity</a>
     <a class="btn quiet wide-only" href="#new">Type a case</a>
     <a class="btn primary wide-only" href="#voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg>Speak a case</a>
   </div>
@@ -456,7 +480,8 @@ body[data-view="voice"] .toast { bottom: 172px; }
 
 <nav class="tabbar" aria-label="Main">
   <a href="#cases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 5.500h7l2 3h10v10.500h-19z"/></svg>Cases</a>
-  <a class="speak" href="#voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg>Speak a case</a>
+  <a href="#activity"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>Activity</a>
+  <a class="speak" href="#voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg>Speak</a>
   <a href="#new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></svg>Type it</a>
 </nav>
 
@@ -599,7 +624,7 @@ const store = {
   get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast('This browser is out of storage. New changes will be lost when you close the page.'); } },
 };
-let cases = store.get('blotter-cases-2') || sampleCases();
+let cases = store.get('blotter-cases-2') || [];
 let meId = store.get('blotter-me') || 'okafor';
 let filter = 'all';
 let query = '';
@@ -706,7 +731,7 @@ function toast(text, undo) {
 /* ---------- routing ---------- */
 function route() {
   const [view = '', id = ''] = location.hash.slice(1).split('-');
-  return ['case', 'edit', 'new', 'voice', 'review'].includes(view) ? { view, id } : { view: '', id: '' };
+  return ['case', 'edit', 'new', 'voice', 'review', 'activity'].includes(view) ? { view, id } : { view: '', id: '' };
 }
 const go = (hash) => { if (location.hash === hash) render(); else location.hash = hash; };
 
@@ -720,7 +745,9 @@ function render() {
 
   if (view !== 'voice' && (voice.listening || voice.demo)) stopListening();
   if (view !== 'edit' && draft?.key.startsWith('edit')) draft = null; // leaving an edit drops it
-  if (view === 'voice') {
+  if (view === 'activity') {
+    renderActivity();
+  } else if (view === 'voice') {
     renderVoice();
   } else if (view === 'review') {
     if (draft?.key !== 'review') return go('#voice');
@@ -740,6 +767,8 @@ function render() {
 
 /* ---------- top bar ---------- */
 function renderChrome() {
+  const tab = { '': '#cases', case: '#cases' }[route().view] || `#${route().view}`;
+  $$('.tabbar a, .topbar-actions a').forEach((a) => { if (a.getAttribute('href') === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const me = officer(meId);
   const dark = document.documentElement.dataset.theme === 'dark';
   $('#theme-btn').innerHTML = dark ? ICON.sun : ICON.moon;
@@ -999,6 +1028,120 @@ function parseDictation(raw) {
   return out;
 }
 
+/* ---------- change history ----------
+   Every change to a case goes through record(), which only ever adds to the log. */
+const TRACKED = [['number', 'Case number'], ['title', 'Title'], ['offence', 'Offence'], ['date', 'Date'], ['time', 'Time'], ['location', 'Location'], ['summary', 'Summary']];
+const TRACKED_ITEMS = {
+  people: { name: (p) => p.name || p.role, kind: (p) => p.role, fields: [['name', 'name'], ['phone', 'phone'], ['dob', 'date of birth'], ['notes', 'notes']] },
+  vehicles: { name: (v) => v.plate || [v.colour, v.make].filter(Boolean).join(' ') || 'Vehicle', kind: () => 'vehicle', fields: [['plate', 'plate'], ['make', 'make and model'], ['colour', 'colour'], ['notes', 'notes']] },
+  evidence: { name: (e) => e.label, kind: () => 'evidence', fields: [['label', 'item'], ['place', 'where it was found'], ['photo', 'photo']] },
+};
+const isDay = (key) => key === 'date' || key === 'dob';
+const showDay = (v) => v && fmtDate(v, { month: 'short', day: 'numeric', year: 'numeric' });
+
+function record(c, text, changes = []) {
+  (c.log ||= []).push({ id: uid(), by: meId, at: Date.now(), text, changes });
+  touch(c);
+}
+
+function diffCase(a, b) {
+  const out = [];
+  const add = (label, key, from, to) => {
+    if ((from || '') === (to || '')) return;
+    if (key === 'photo') out.push({ label, from: '', to: !to ? 'Removed' : from ? 'Changed' : 'Added' });
+    else out.push({ label, from: (isDay(key) ? showDay(from) : from) || '', to: (isDay(key) ? showDay(to) : to) || '' });
+  };
+  TRACKED.forEach(([key, label]) => add(label, key, a[key], b[key]));
+  for (const [list, spec] of Object.entries(TRACKED_ITEMS)) {
+    for (const item of b[list]) {
+      const old = a[list].find((x) => x.id === item.id);
+      if (!old) out.push({ label: `Added ${spec.kind(item)}`, from: '', to: spec.name(item) });
+      else spec.fields.forEach(([key, label]) => add(`${spec.name(old)}, ${label}`, key, old[key], item[key]));
+    }
+    a[list].filter((x) => !b[list].some((y) => y.id === x.id)).forEach((x) => out.push({ label: `Removed ${spec.kind(x)}`, from: spec.name(x), to: '' }));
+  }
+  return out;
+}
+
+const shareText = (c) => c.visibility === 'everyone' ? 'Everyone' : c.visibility === 'private' ? 'Only the owner' : listNames(c.sharedWith.map((id) => officer(id).name));
+
+/* Builds a log for sample cases, and for cases saved before history existed. */
+function seedLog(c, created) {
+  const at = (x, plus = 0) => Math.min(new Date(`${x.date}T${x.time}`).getTime() + plus, Date.now() - 6e4);
+  const row = (by, when, text, changes = []) => ({ id: uid(), by, at: when, text, changes });
+  return [
+    ...(created ? [row(c.owner, at(c, 27e5), 'created the case')] : []),
+    ...(created && c.visibility !== 'private' ? [row(c.owner, at(c, 33e5), 'changed who can see the case', [{ label: 'Shared with', from: 'Only the owner', to: shareText(c) }])] : []),
+    ...(created && c.status !== 'Open' ? [row(c.updates.at(-1)?.by || c.owner, c.updates.length ? at(c.updates.at(-1), 6e4) : at(c, 864e5), 'changed the status', [{ label: 'Status', from: 'Open', to: c.status }])] : []),
+    ...c.updates.map((u) => row(u.by, at(u), 'posted an update', [{ label: 'Update', from: '', to: u.text }])),
+    ...c.evidence.flatMap((e) => e.custody.filter((x) => x.by !== x.to).map((x) => row(x.by, at(x), 'handed over evidence', [{ label: e.label, from: officer(x.by).name, to: officer(x.to).name }]))),
+  ].sort((a, b) => a.at - b.at);
+}
+const withLog = (list, created) => { list.forEach((c) => { c.log ||= seedLog(c, created); }); return list; };
+
+function ago(at) {
+  const mins = Math.floor((Date.now() - at) / 6e4);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins} min ago`;
+  const d = new Date(at);
+  return `${isoDay(d) === today() ? 'Today' : shortDate(isoDay(d))}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+const when = (at) => `<time data-at="${at}" datetime="${new Date(at).toISOString()}">${ago(at)}</time>`;
+
+function changeRow(x, c) {
+  const o = officer(x.by);
+  return `<li>${avatar(o)}<div>
+    <p class="who"><span><strong>${esc(o.name)}</strong> ${esc(x.text)}</span>${when(x.at)}</p>
+    ${c ? `<a class="in-case" href="#case-${c.id}">${esc(c.title)}<small class="num">${esc(c.number)}</small></a>` : ''}
+    ${x.changes.length ? `<ul class="changes">${x.changes.map((d) => `<li><span class="what">${esc(d.label)}</span>${d.from ? `<del><span class="visually-hidden">Was </span>${esc(d.from)}</del>` : ''}${d.to ? `<ins><span class="visually-hidden">Now </span>${esc(d.to)}</ins>` : d.from && !/^Removed /.test(d.label) ? '<ins>Cleared</ins>' : ''}</li>`).join('')}</ul>` : ''}
+  </div></li>`;
+}
+
+function historySection(c) {
+  const rows = [...c.log].reverse().map((x) => changeRow(x));
+  return `<section class="history" aria-labelledby="hist-h"><h2 id="hist-h">History</h2>
+    <p class="none">Every change is recorded here automatically.</p>
+    ${rows.length ? `<ol class="log">${rows.slice(0, 5).join('')}</ol>` : '<p class="none">No changes yet.</p>'}
+    ${rows.length > 5 ? `<details><summary>Show ${rows.length - 5} older</summary><ol class="log">${rows.slice(5).join('')}</ol></details>` : ''}
+  </section>`;
+}
+
+let activityLimit = 40;
+function renderActivity() {
+  document.title = 'Activity';
+  const all = cases.filter(canSee).flatMap((c) => c.log.map((x) => ({ x, c }))).sort((a, b) => b.x.at - a.x.at);
+  const days = Map.groupBy ? Map.groupBy(all.slice(0, activityLimit), ({ x }) => isoDay(new Date(x.at)))
+    : all.slice(0, activityLimit).reduce((m, r) => { const k = isoDay(new Date(r.x.at)); return m.set(k, [...(m.get(k) || []), r]); }, new Map());
+  const yesterday = isoDay(new Date(Date.now() - 864e5));
+  $('#main').innerHTML = `<div class="activity">
+    <h1>Activity</h1>
+    <p class="none">Changes to every case you can see, newest first.</p>
+    ${[...days].map(([day, rows]) => `<section><h2>${day === today() ? 'Today' : day === yesterday ? 'Yesterday' : fmtDate(day, { weekday: 'long', month: 'long', day: 'numeric' })}</h2>
+      <ol class="log">${rows.map(({ x, c }) => changeRow(x, c)).join('')}</ol></section>`).join('') || '<p class="none">Nothing has changed yet.</p>'}
+    ${all.length > activityLimit ? '<button type="button" class="btn" data-action="more-activity">Show more</button>' : ''}
+  </div>`;
+}
+
+/* Another tab changed something: take it in without disturbing what is being typed. */
+function refreshLive() {
+  const { view } = route();
+  if (!['', 'case', 'activity'].includes(view) || $('#share-dialog').open) return;
+  const typed = $('#update-text')?.value;
+  const focused = document.activeElement?.id;
+  const open = $$('#main details[open]').map((d) => d.dataset.ev || 'history');
+  if ($('#main form[data-form=custody] :is(input, select):focus')) { renderList(); return; }
+  render();
+  if (typed) $('#update-text').value = typed;
+  open.forEach((k) => { const d = $(k === 'history' ? '.history details' : `details[data-ev="${k}"]`); if (d) d.open = true; });
+  if (focused === 'update-text') $('#update-text')?.focus({ preventScroll: true });
+}
+window.addEventListener('storage', (e) => {
+  if (e.key !== 'blotter-cases-2' || !e.newValue) return;
+  try { cases = withLog(JSON.parse(e.newValue)); } catch { return; }
+  refreshLive();
+});
+setInterval(() => $$('time[data-at]').forEach((t) => { t.textContent = ago(+t.dataset.at); }), 30000);
+
 /* ---------- case list ---------- */
 function visibleCases() {
   const q = query.trim().toLowerCase();
@@ -1099,6 +1242,7 @@ function renderDetail(id) {
             <button type="submit" class="btn">Post update</button>
           </form>
         </section>
+        ${historySection(c)}
       </div>
     </article>`;
 }
@@ -1173,7 +1317,7 @@ const field = (name, label, control, opts = {}) => `
 
 function blankDraft(key) {
   return { key, id: uid(), number: nextNumber(), title: '', offence: '', status: 'Open', date: today(), time: nowTime(), location: '', summary: '', owner: meId,
-    visibility: 'private', sharedWith: [], people: [], vehicles: [], evidence: [], updates: [] };
+    visibility: 'private', sharedWith: [], people: [], vehicles: [], evidence: [], updates: [], log: [] };
 }
 
 function renderForm(mode) {
@@ -1500,19 +1644,30 @@ function submitCase() {
 
   const { key, touched, ...rest } = d;
   const clean = (list) => list.map(({ vkey, touched: t, ...item }) => item);
-  const record = { ...rest, number, title: d.title.trim(), location: d.location.trim(), summary: d.summary.trim(),
+  let unchanged = false;
+  const next = { ...rest, number, title: d.title.trim(), location: d.location.trim(), summary: d.summary.trim(),
     people: clean(d.people), vehicles: clean(d.vehicles),
     evidence: clean(d.evidence).map((e) => ({ ...e, custody: e.custody.length ? e.custody : [{ by: meId, to: meId, date: today(), time: nowTime(), text: '' }] })) };
-  touch(record);
-  const i = cases.findIndex((c) => c.id === record.id);
-  if (i < 0) cases.push(record); else cases[i] = record;
+  const i = cases.findIndex((c) => c.id === next.id);
+  if (i < 0) {
+    record(next, d.key === 'review' ? 'created the case by voice' : 'created the case');
+    cases.push(next);
+  } else {
+    // Keep anything that changed elsewhere while this form was open.
+    const live = cases[i];
+    ['status', 'visibility', 'sharedWith', 'updates', 'log'].forEach((k) => { next[k] = live[k]; });
+    next.evidence.forEach((e) => { e.custody = live.evidence.find((x) => x.id === e.id)?.custody || e.custody; });
+    const changes = diffCase(live, next);
+    if (changes.length) { record(next, 'edited the case', changes); cases[i] = next; }
+    unchanged = !changes.length;
+  }
   save();
   draft = null;
   resetVoice();
   filter = 'all'; query = ''; $('#search').value = '';
-  history.replaceState(null, '', `#case-${record.id}`);
+  history.replaceState(null, '', `#case-${next.id}`);
   render();
-  if (isNew) openShare(record.id, true); else toast('Changes saved.');
+  if (isNew) openShare(next.id, true); else toast(unchanged ? 'Nothing was changed.' : 'Changes saved.');
 }
 
 /* ---------- share dialog ---------- */
@@ -1532,6 +1687,7 @@ function openShare(id, created) {
 
 /* ---------- events ---------- */
 const actions = {
+  'more-activity'() { activityLimit += 40; renderActivity(); },
   skip(el, e) { e.preventDefault(); $('#main').focus(); },
   theme() {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -1549,7 +1705,7 @@ const actions = {
   },
   reset() {
     const before = cases;
-    cases = sampleCases(); save(); for (const k in seen) delete seen[k]; store.set('blotter-seen', seen);
+    cases = withLog(sampleCases(), true); save(); for (const k in seen) delete seen[k]; store.set('blotter-seen', seen);
     $('#account-menu').hidePopover();
     draft = null; resetVoice(); go('#cases');
     toast('Sample cases restored.', () => { cases = before; save(); render(); });
@@ -1678,8 +1834,10 @@ document.addEventListener('change', async (e) => {
   }
   if (t.dataset.action === 'status') {
     const c = cases.find((x) => x.id === t.dataset.id);
-    c.status = t.value; touch(c);
+    record(c, 'changed the status', [{ label: 'Status', from: c.status, to: t.value }]);
+    c.status = t.value;
     save(); renderList();
+    $('.history').outerHTML = historySection(c);
     toast(`Status set to ${t.value.toLowerCase()}.`);
   } else if (t.closest('.choices, .picker') && !('find' in t.dataset)) {
     const root = t.closest('.dialog-body');
@@ -1697,7 +1855,9 @@ document.addEventListener('submit', (e) => {
     const body = $('.dialog-body', form);
     if (!checkAccess(body)) return $('[data-find]', body).focus();
     const c = cases.find((x) => x.id === form.dataset.id);
-    Object.assign(c, readAccess(body)); touch(c);
+    const before = shareText(c);
+    Object.assign(c, readAccess(body));
+    if (shareText(c) !== before) record(c, 'changed who can see the case', [{ label: 'Shared with', from: before, to: shareText(c) }]);
     save();
     $('#share-dialog').close();
     render();
@@ -1708,8 +1868,10 @@ document.addEventListener('submit', (e) => {
     const to = form.elements.to.value;
     const c = cases.find((x) => x.id === form.dataset.id);
     const item = c.evidence.find((x) => x.id === form.dataset.ev);
-    item.custody.push({ by: holderOf(item, c), to, date: today(), time: nowTime(), text: form.elements.why.value.trim() });
-    touch(c); save(); render();
+    const from = holderOf(item, c);
+    item.custody.push({ by: from, to, date: today(), time: nowTime(), text: form.elements.why.value.trim() });
+    record(c, 'handed over evidence', [{ label: item.label, from: officer(from).name, to: officer(to).name }]);
+    save(); render();
     const box = $(`details[data-ev="${item.id}"]`);
     box.open = true; $('summary', box).focus();
     toast(`${item.label} is now held by ${officer(to).name}.`);
@@ -1718,7 +1880,8 @@ document.addEventListener('submit', (e) => {
     const text = form.elements.text.value.trim();
     if (!text) return form.elements.text.focus();
     const c = cases.find((x) => x.id === form.dataset.id);
-    c.updates.push({ by: meId, date: today(), time: nowTime(), text }); touch(c);
+    c.updates.push({ by: meId, date: today(), time: nowTime(), text });
+    record(c, 'posted an update', [{ label: 'Update', from: '', to: text }]);
     save();
     render();
     toast('Update posted.');
@@ -1734,6 +1897,7 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
   dlg.addEventListener('pointerup', (e) => { if (pressed && outside(e)) dlg.close(); });
 }
 
+cases = cases.length ? withLog(cases) : withLog(sampleCases(), true);
 window.addEventListener('hashchange', render);
 new MutationObserver(renderChrome).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 const start = (kept) => {
