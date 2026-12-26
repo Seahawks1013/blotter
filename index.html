@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blotter</title>
+<meta name="claude:search" content="Blotter is a phone-first police case app prototype with made-up sample cases. Speak or type a case and it fills in the date, place, victims, suspects, witnesses, vehicles and evidence, then review, submit and choose which officers can see it. Shows a case list and folder-style case files in navy and white, with a night mode. Also a case management or incident report demo.">
+<meta name="description" content="Create police case files and share them with other officers.">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#122434">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blotter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23174f86' d='M2 5h8l2 3h10v12H2z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400..800&display=swap">
+<style>
+/* Hallmark · v2.0.0 · genre: modern-minimal · theme: custom (blue lamp, carbon-copy role tints) · shape: app screen · signature: the case folder with its number on the tab */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, a split-pane list could be any tracker; the folder tab and the three role columns make it a case file */
+:root {
+  --font: "Public Sans", system-ui, "Segoe UI", sans-serif;
+  --desk: #dfe5e8;
+  --sheet: #ffffff;
+  --panel: #f0f3f4;
+  --ink: #14222d;
+  --ink-2: #4b5b67;
+  --line: #ccd5da;
+  --line-strong: #83929d;
+  --bar: #122434;
+  --bar-ink: #eef4f7;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8a95' stroke-width='2.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --bar-hover: #21394d;
+  --accent: #174f86;
+  --accent-hover: #0f3e6c;
+  --accent-ink: #ffffff;
+  --accent-soft: #dce9f5;
+  --victim: #77500a;
+  --victim-bg: #f9ebc8;
+  --suspect: #982b21;
+  --suspect-bg: #f9dfda;
+  --witness: #17604f;
+  --witness-bg: #d5eee5;
+  --error: #b3261e;
+  --shade: rgb(10 20 30 / .5);
+  --lift: 0 12px 40px rgb(10 25 40 / .22);
+  --r: 6px;
+  --r-lg: 10px;
+  --bar-h: calc(60px + env(safe-area-inset-top, 0px));
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --desk: #0d151c;
+  --sheet: #18232c;
+  --panel: #131d25;
+  --ink: #e6edf1;
+  --ink-2: #a3b3be;
+  --line: #2c3b47;
+  --line-strong: #6d808e;
+  --bar: #0a1016;
+  --bar-ink: #e6edf1;
+  --bar-hover: #1d2a35;
+  --accent: #8dc0ee;
+  --accent-hover: #abd2f5;
+  --accent-ink: #0a1a29;
+  --accent-soft: #21394f;
+  --victim: #f1cd80;
+  --victim-bg: #3a2f17;
+  --suspect: #f5aca2;
+  --suspect-bg: #412421;
+  --witness: #93d9c3;
+  --witness-bg: #173a31;
+  --error: #ff9d92;
+  --shade: rgb(0 0 0 / .65);
+  --lift: 0 12px 40px rgb(0 0 0 / .5);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+a, button, label, summary, select { touch-action: manipulation; }
+html { scroll-padding: calc(var(--bar-h) + 16px) 0 96px; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 400 1rem/1.5 var(--font); }
+h1, h2, h3, p, dl, dd, ul, ol, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, strong { overflow-wrap: anywhere; }
+h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+h2 { font-size: 1.125rem; line-height: 1.3; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+small { display: block; font-size: .875rem; color: var(--ink-2); }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#main:focus { outline: none; }
+.num, time { font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 20; left: 12px; top: 8px; padding: 12px 16px; background: var(--sheet); border-radius: var(--r); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--sheet); color: var(--ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--panel); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.strong { border-color: var(--accent); color: var(--accent); }
+.btn.strong:hover { background: var(--accent-soft); }
+.link { border: 0; background: none; padding: 8px 0; font-weight: 600; color: var(--error); text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { text-decoration-thickness: 2px; }
+
+/* Top bar */
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: var(--bar-h); padding: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px)); background: var(--bar); color: var(--bar-ink); }
+.topbar :focus-visible { outline-color: var(--bar-ink); }
+.brand { display: flex; align-items: center; gap: 12px; min-height: 44px; color: inherit; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; text-decoration: none; }
+.brand svg { width: 24px; height: 24px; fill: currentColor; stroke: none; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.btn.quiet { border-color: transparent; background: transparent; color: inherit; padding: 0 12px; }
+.btn.quiet:hover { background: var(--bar-hover); }
+.topbar .btn.primary { background: var(--bar-ink); border-color: var(--bar-ink); color: var(--bar); }
+:root[data-theme="dark"] .topbar .btn.primary { background: var(--accent); border-color: var(--accent); }
+.topbar .btn.primary:hover { opacity: .88; }
+.avatar { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .75rem; font-weight: 700; }
+.menu { position: fixed; inset: calc(var(--bar-h) + 6px) 24px auto auto; width: min(320px, calc(100% - 24px)); max-height: calc(100dvh - 90px); overflow: auto; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--sheet); color: var(--ink); box-shadow: var(--lift); }
+.menu-note { padding: 8px 12px 12px; font-size: .875rem; color: var(--ink-2); }
+.menu button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--r); background: none; text-align: left; line-height: 1.3; }
+.menu button:hover { background: var(--panel); }
+.menu button[aria-current] { background: var(--accent-soft); }
+.menu :focus-visible { outline-offset: -3px; }
+.menu .menu-reset { margin-top: 8px; font-weight: 600; }
+
+.demo-note { padding: 8px 24px; background: var(--victim-bg); color: var(--ink); font-size: .9375rem; line-height: 1.35; text-align: center; }
+
+/* Shell */
+.shell { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); max-width: 1560px; margin: 0 auto; }
+.queue { position: sticky; top: var(--bar-h); display: flex; flex-direction: column; height: calc(100dvh - var(--bar-h)); background: var(--panel); border-inline: 1px solid var(--line); }
+.queue-tools { display: grid; gap: 12px; padding: 20px 20px 16px; border-bottom: 1px solid var(--line); }
+.filters { display: flex; gap: 2px; margin-inline: -8px; overflow-x: auto; scrollbar-width: none; }
+.filters button { min-height: 36px; padding: 0 8px; border: 0; border-radius: var(--r); background: none; color: var(--ink-2); font-size: .9375rem; font-weight: 600; white-space: nowrap; }
+.filters button:hover { color: var(--ink); }
+.filters button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.filters :focus-visible { outline-offset: -3px; }
+.case-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.case-list li + li { border-top: 1px solid var(--line); }
+.case-list a { display: grid; gap: 4px; padding: 16px 20px 16px; color: var(--ink); text-decoration: none; }
+.case-list a:hover { background: var(--sheet); }
+.case-list a[aria-current] { background: var(--accent-soft); }
+.case-list a:focus-visible { outline-offset: -3px; }
+.case-list strong { line-height: 1.35; font-weight: 700; }
+.row-top, .row-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row-top, .row-place, .row-meta { font-size: .875rem; color: var(--ink-2); }
+.empty, .blank { padding: 40px 24px; }
+.empty p { margin-bottom: 16px; color: var(--ink-2); }
+.blank { max-width: 34rem; padding-top: 72px; }
+.blank p { margin: 12px 0 20px; color: var(--ink-2); }
+
+.status { padding: 1px 8px; border-radius: 4px; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.s-open { background: var(--accent); color: var(--accent-ink); }
+.s-under { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.s-closed { box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-2); }
+
+/* Case folder */
+#main { min-width: 0; padding: 28px 32px 64px; }
+.back { display: none; align-items: center; gap: 4px; min-height: 44px; margin-left: -4px; font-weight: 600; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.back.always { display: inline-flex; }
+.folder { max-width: 1080px; margin: 0 auto; }
+.folder-tab { position: relative; width: max-content; max-width: 80%; padding: 8px 20px 8px; border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--sheet); font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; }
+.folder-tab::after { content: ""; position: absolute; left: calc(100% - 9px); bottom: 0; width: 26px; height: 100%; background: inherit; border-top-right-radius: 8px; transform: skewX(24deg); transform-origin: bottom; z-index: -1; }
+.folder { position: relative; z-index: 0; }
+.sheet { display: grid; gap: 32px; padding: 28px 32px 32px; border-radius: 0 var(--r-lg) var(--r-lg) var(--r-lg); background: var(--sheet); container-type: inline-size; }
+.case-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.case-title { min-width: 0; }
+.access { margin-top: 8px; color: var(--ink-2); }
+.case-actions { display: flex; gap: 8px; flex: none; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px 24px; padding: 16px 0; border-block: 1px solid var(--line); }
+.facts dt { font-size: .875rem; color: var(--ink-2); }
+.facts dd { font-weight: 600; overflow-wrap: anywhere; }
+.facts small { font-weight: 400; }
+.facts select { min-height: 36px; margin: 2px 0 0; padding-block: 0; font-weight: 600; }
+.summary p { max-width: 68ch; margin-top: 8px; white-space: pre-line; overflow-wrap: anywhere; }
+.people { display: grid; gap: 24px; margin-top: 12px; }
+@container (min-width: 760px) { .facts { grid-template-columns: 1.35fr 1.35fr .9fr 1.1fr 1.4fr; gap: 16px; } }
+@container (min-width: 640px) { .people { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+.col h3, .role-edit header { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: var(--r); }
+.role-edit h2 { font-size: 1rem; }
+.count { font-variant-numeric: tabular-nums; }
+.role-edit .count { margin-left: 12px; }
+.role-victim :is(h2, h3) { color: var(--victim); }
+.role-suspect :is(h2, h3) { color: var(--suspect); }
+.role-witness :is(h2, h3) { color: var(--witness); }
+.role-victim h3, .role-victim header { background: var(--victim-bg); }
+.role-suspect h3, .role-suspect header { background: var(--suspect-bg); }
+.role-witness h3, .role-witness header { background: var(--witness-bg); }
+.col li { padding: 16px 12px; overflow-wrap: anywhere; }
+.col li + li { border-top: 1px solid var(--line); }
+.col li p { margin-top: 8px; font-size: .9375rem; }
+.detail { display: block; width: fit-content; font-size: .9375rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+a.detail { color: var(--accent); }
+.none { color: var(--ink-2); }
+.col .none { padding: 16px 12px; }
+.updates > :not(h2) { max-width: 68ch; }
+.updates ol { display: grid; gap: 16px; margin-top: 16px; }
+.updates li { display: flex; gap: 12px; }
+.updates li p { overflow-wrap: anywhere; white-space: pre-line; }
+.updates .who { display: flex; flex-wrap: wrap; gap: 0 12px; white-space: normal; }
+.who time { color: var(--ink-2); font-size: .9375rem; }
+.updates form { display: grid; justify-items: start; gap: 8px; margin-top: 24px; }
+
+/* Fields */
+label { font-weight: 600; }
+.opt { font-weight: 400; color: var(--ink-2); }
+input:not([type=radio], [type=checkbox]), select, textarea { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--sheet); font-weight: 400; }
+.facts select { width: auto; }
+/* iPhone draws its own search, date and menu controls. Keep them the same size as the rest. */
+input[type=search], input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; }
+input[type=date], input[type=time] { min-width: 0; }
+input::-webkit-date-and-time-value { min-height: 1.5em; text-align: left; }
+select { -webkit-appearance: none; appearance: none; padding-right: 40px; background-image: var(--chevron); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; }
+textarea { resize: vertical; field-sizing: content; min-height: 72px; }
+::placeholder { color: var(--ink-2); opacity: 1; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: -1px; }
+input[type=radio], input[type=checkbox] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
+input[type=radio]:focus-visible, input[type=checkbox]:focus-visible { outline-offset: 2px; }
+[aria-invalid="true"] { border-color: var(--error) !important; }
+.error { color: var(--error); font-size: .9375rem; font-weight: 600; }
+.error:empty { display: none; }
+
+/* New and edit form */
+body:is([data-view="new"], [data-view="edit"], [data-view="review"], [data-view="voice"]) .queue { display: none; }
+body:is([data-view="new"], [data-view="edit"], [data-view="review"], [data-view="voice"]) .shell { grid-template-columns: minmax(0, 1fr); }
+.case-form { max-width: 860px; margin: 0 auto; }
+.case-form h1 { margin: 4px 0 20px; }
+fieldset { min-width: 0; margin-bottom: 20px; padding: 24px 28px 28px; border: 0; border-radius: var(--r-lg); background: var(--sheet); }
+legend { float: left; width: 100%; margin-bottom: 16px; padding: 0; font-size: 1.125rem; font-weight: 700; }
+legend + * { clear: both; }
+.grid, .person { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 16px; }
+.field { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.wide { grid-column: 1 / -1; }
+.span2 { grid-column: span 2; }
+.editor { display: grid; gap: 16px; }
+.role-edit header { padding: 8px 8px 8px 16px; }
+.person { padding: 16px 16px 8px; }
+.person + .person { border-top: 1px solid var(--line); }
+.person .link { justify-self: start; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.choice { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--line-strong); border-radius: var(--r); cursor: pointer; line-height: 1.35; }
+.choice small { margin-top: 2px; font-weight: 400; }
+.choice:hover { background: var(--panel); }
+.choice:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.picker { margin-top: 16px; }
+.picker ul { max-height: 264px; margin-top: 8px; overflow-y: auto; overscroll-behavior: contain; }
+.picker li label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 8px; border-radius: var(--r); cursor: pointer; line-height: 1.3; }
+.picker li label:hover { background: var(--panel); }
+.picker li small { font-weight: 400; }
+.picker .none { padding: 12px 8px; }
+[data-access-error] { margin-top: 12px; }
+.form-bar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 12px; padding: 16px 0; background: var(--desk); }
+
+.editor .add { justify-self: start; }
+.person.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.editor > .person { padding: 0 0 16px; }
+.editor > .person + .person { padding-top: 16px; }
+.btn:disabled, .text-btn:disabled { opacity: .55; cursor: not-allowed; }
+.text-btn { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--accent); font-weight: 600; }
+.text-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.match, .missed { font-size: .9375rem; font-weight: 600; }
+.match { color: var(--accent); }
+.missed { color: var(--victim); }
+.match:empty { display: none; }
+.photo { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.photo img, .evidence img { width: 120px; height: 90px; object-fit: cover; border-radius: var(--r); }
+.file { cursor: pointer; }
+.file input { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; }
+.file:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.notice { margin-bottom: 20px; padding: 16px 20px; border-radius: var(--r); background: var(--victim-bg); }
+.notice details { margin-top: 4px; }
+.notice details p { margin-top: 4px; overflow-wrap: anywhere; }
+summary { width: fit-content; padding: 8px 0; font-weight: 600; cursor: pointer; }
+
+/* Vehicles, evidence and links on the case */
+.items, .linked > ul { margin-top: 12px; border-top: 1px solid var(--line); }
+.items > li { display: flex; flex-wrap: wrap; gap: 12px 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.items > li > div { flex: 1 1 220px; min-width: 0; }
+.items p { overflow-wrap: anywhere; }
+.plate { align-self: flex-start; padding: 4px 12px; border: 2px solid var(--ink); border-radius: var(--r); font-size: 1.125rem; font-weight: 700; letter-spacing: .03em; }
+.evidence details { margin-top: 4px; }
+.evidence summary { color: var(--accent); }
+.evidence ol { display: grid; gap: 8px; margin: 4px 0 16px; }
+.evidence ol time { margin-right: 8px; color: var(--ink-2); }
+.evidence form { display: grid; justify-items: start; gap: 8px; max-width: 360px; padding-bottom: 8px; }
+.linked > ul > li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.linked-title { font-weight: 700; }
+.why { margin-top: 4px; }
+.news { justify-self: start; padding: 0 8px; border-radius: 4px; background: var(--victim-bg); color: var(--victim); font-size: .8125rem; font-weight: 700; }
+
+/* Voice */
+.voice { max-width: 960px; margin: 0 auto; }
+.voice h1 { margin: 4px 0 8px; }
+.voice-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 32px; }
+.voice-help { margin-bottom: 16px; color: var(--ink-2); }
+#voice-text { min-height: 144px; max-height: 40dvh; padding: 16px; font-size: 1.125rem; line-height: 1.45; }
+.interim:empty { display: none; }
+.interim { margin-top: 8px; color: var(--ink-2); overflow-wrap: anywhere; }
+.heard { padding: 20px 24px 12px; border-radius: var(--r-lg); background: var(--sheet); }
+.heard dl { margin-top: 8px; }
+.heard dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.heard dt, .heard dd { color: var(--ink-2); }
+.heard .got dd { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.heard .got.role-victim dt { color: var(--victim); font-weight: 600; }
+.heard .got.role-suspect dt { color: var(--suspect); font-weight: 600; }
+.heard .got.role-witness dt { color: var(--witness); font-weight: 600; }
+.heard .link-row dt, .heard .link-row dd { color: var(--accent); font-weight: 600; }
+.dock { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 8px 16px; margin-top: 24px; padding: 12px 0 max(16px, env(safe-area-inset-bottom)); background: var(--desk); }
+.dock .btn { width: 100%; max-width: 160px; min-height: 48px; }
+.dock p { grid-column: 1 / -1; min-height: 1lh; text-align: center; font-weight: 600; }
+.mic { display: grid; place-items: center; width: 80px; height: 80px; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
+.mic:hover { background: var(--accent-hover); }
+.mic:active { transform: scale(.96); }
+.mic.on { background: var(--suspect); color: var(--sheet); outline: 4px solid var(--suspect-bg); outline-offset: 3px; }
+.mic svg { width: 34px; height: 34px; }
+
+/* Phone tab bar */
+@media (max-height: 30rem) {
+  .mic { width: 56px; height: 56px; }
+  .dock { display: flex; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
+  .dock p { order: 1; flex: 1; min-height: 0; text-align: left; }
+  .dock #review-btn { order: 2; }
+  #voice-text { min-height: 96px; }
+}
+@media (pointer: coarse) {
+  .link, a.detail, .linked-title, .toast button { display: inline-flex; align-items: center; min-height: 44px; }
+  .theme, .icon-btn, .account { min-width: 44px; }
+}
+.tabbar { display: none; }
+
+/* Share dialog */
+dialog { width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: var(--r-lg); background: var(--sheet); color: var(--ink); box-shadow: var(--lift); overscroll-behavior: contain; }
+dialog::backdrop { background: var(--shade); overflow: hidden; overscroll-behavior: contain; }
+dialog h1 { padding: 24px 24px 16px; font-size: 1.25rem; }
+.dialog-body { padding: 0 24px 16px; }
+.dialog-body .choices { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.dialog-body .choice { padding: 12px 16px; }
+.dialog-bar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--line); background: var(--sheet); }
+
+/* Toast */
+.toast { position: fixed; z-index: 30; left: 50%; bottom: 24px; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: var(--r); background: var(--bar); color: var(--bar-ink); box-shadow: var(--lift); font-weight: 600; opacity: 0; visibility: hidden; transform: translate(-50%, 12px); transition: opacity .16s ease-out, transform .16s ease-out, visibility .16s; }
+.toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+:root[data-theme="dark"] .toast { background: var(--ink); color: var(--desk); }
+.toast button { min-height: 32px; padding: 0 4px; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.toast :focus-visible { outline-color: currentColor; }
+body:is([data-view="new"], [data-view="edit"], [data-view="review"]) .toast { bottom: 84px; }
+body[data-view="voice"] .toast { bottom: 172px; }
+
+/* Tablet and phone: one pane at a time */
+@media (max-width: 59.99rem) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .queue { position: static; height: auto; min-height: calc(100dvh - var(--bar-h)); border: 0; }
+  body[data-view="list"] #main { display: none; }
+  body[data-view="case"] .queue { display: none; }
+  .case-list a[aria-current]:not(:hover) { background: none; }
+    .back { display: inline-flex; }
+  .wide-only { display: none; }
+  body:is([data-view="list"], [data-view="case"]) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body:is([data-view="list"], [data-view="case"]) .tabbar { position: fixed; z-index: 9; inset: auto 0 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 8px; padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); border-top: 1px solid var(--line); background: var(--sheet); }
+  .tabbar a { display: grid; justify-items: center; align-content: center; min-width: 72px; min-height: 56px; border-radius: var(--r); color: var(--ink-2); font-size: .875rem; font-weight: 600; text-decoration: none; }
+  .tabbar a.speak { display: flex; align-items: center; gap: 8px; padding: 0 20px; border-radius: 28px; background: var(--accent); color: var(--accent-ink); font-size: 1rem; }
+  body:is([data-view="list"], [data-view="case"]) .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .text-btn, summary { min-height: 44px; }
+  #main { padding: 12px 16px 48px; }
+  .btn, .filters button, .facts select, input:not([type=radio], [type=checkbox]), select { min-height: 44px; }
+}
+@media (max-width: 40rem) {
+  .demo-note { padding-inline: 12px; font-size: .875rem; }
+  .topbar { padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px)); }
+  .account-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topbar-actions { gap: 2px; }
+  .menu { right: 12px; }
+  .sheet { padding: 20px 16px 24px; }
+  .case-head { flex-direction: column; }
+  .case-actions, .case-actions .btn { width: 100%; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  h1 { font-size: 1.5rem; }
+  .voice-cols { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .voice-help { font-size: 1rem; }
+  .has-text .voice-help { display: none; }
+  #voice-text { min-height: 112px; max-height: 20dvh; resize: none; }
+  .voice-cols > .heard { margin-top: 8px; }
+  .heard dl > div { padding: 4px 0; }
+  .dock { margin-top: 12px; }
+  .mic { width: 72px; height: 72px; }
+  .heard { padding: 16px 16px 8px; }
+  .person.two { grid-template-columns: minmax(0, 1fr); }
+  .form-bar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  dialog { width: 100%; max-width: none; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog-bar { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .dialog-bar .btn { flex: 1; }
+  .picker ul { max-height: 216px; }
+  fieldset { padding: 20px 16px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid .field:first-child, .span2, .grid .field:nth-child(6) { grid-column: 1 / -1; }
+  .person, .choices { grid-template-columns: minmax(0, 1fr); }
+  .person { padding-inline: 4px; }
+  .form-bar .btn { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: none; }
+  .btn:active { transform: none; }
+}
+</style>
+<script>
+  // Set the theme before first paint so night shift never flashes white.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('blotter-theme'); } catch (e) {}
+    document.documentElement.dataset.theme =
+      t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-action="skip">Skip to case</a>
+
+<header class="topbar">
+  <a class="brand" href="#cases" aria-label="Blotter, all cases">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h8l2 3h10v12H2z"/></svg>
+    <span>Blotter</span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="btn quiet icon-btn" id="theme-btn" data-action="theme"></button>
+    <button type="button" class="btn quiet account" id="account-btn" popovertarget="account-menu"></button>
+    <a class="btn quiet wide-only" href="#new">Type a case</a>
+    <a class="btn primary wide-only" href="#voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg>Speak a case</a>
+  </div>
+</header>
+<p class="demo-note"><strong>Demo only.</strong> Don’t enter real case information.</p>
+<div id="account-menu" class="menu" popover></div>
+
+<div class="shell">
+  <section class="queue" aria-label="Cases">
+    <div class="queue-tools">
+      <label class="visually-hidden" for="search">Search cases</label>
+      <input id="search" type="search" placeholder="Search number, person or place" autocomplete="off">
+      <div class="filters" id="filters" role="group" aria-label="Filter cases"></div>
+    </div>
+    <ul class="case-list" id="case-list"></ul>
+  </section>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<nav class="tabbar" aria-label="Main">
+  <a href="#cases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 5.500h7l2 3h10v10.500h-19z"/></svg>Cases</a>
+  <a class="speak" href="#voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg>Speak a case</a>
+  <a href="#new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></svg>Type it</a>
+</nav>
+
+<dialog id="share-dialog" aria-labelledby="share-title" closedby="any"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p>Blotter needs JavaScript turned on.</p></noscript>
+<script>
+/* Fictional sample data. Replace this file with API calls when there is a back end. */
+const OFFICERS = [
+  { id: 'okafor', name: 'Dana Okafor', rank: 'Detective', badge: '4127', unit: 'Investigations' },
+  { id: 'reyes', name: 'Marco Reyes', rank: 'Officer', badge: '5310', unit: 'Patrol, North' },
+  { id: 'lindqvist', name: 'Ingrid Lindqvist', rank: 'Sergeant', badge: '2284', unit: 'Patrol, North' },
+  { id: 'tran', name: 'Minh Tran', rank: 'Detective', badge: '4093', unit: 'Property Crimes' },
+  { id: 'whitfield', name: 'Carl Whitfield', rank: 'Officer', badge: '5562', unit: 'Traffic' },
+  { id: 'haddad', name: 'Leila Haddad', rank: 'Lieutenant', badge: '1175', unit: 'Investigations' },
+  { id: 'boone', name: 'Terrence Boone', rank: 'Officer', badge: '5498', unit: 'Patrol, South' },
+];
+
+const OFFENCES = ['Assault', 'Burglary', 'Criminal damage', 'Fraud', 'Hit and run', 'Missing person', 'Robbery', 'Theft', 'Vehicle theft', 'Other'];
+
+function sampleCases() {
+  // Dates are relative to today so the demo always looks current.
+  const at = (daysAgo, time) => {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    const p = (n) => String(n).padStart(2, '0');
+    return { date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, time };
+  };
+  const note = (by, daysAgo, time, text) => ({ by, ...at(daysAgo, time), text });
+  const yr = new Date().getFullYear();
+
+  return [
+    {
+      id: 'c1', number: `${yr}-004812`, title: 'Pharmacy break-in on Alder Street', offence: 'Burglary', status: 'Open',
+      ...at(1, '02:40'), location: '218 Alder Street, rear entrance', owner: 'okafor', changedAt: Date.now() - 36e5, changedBy: 'tran', visibility: 'officers', sharedWith: ['tran', 'reyes'],
+      summary: 'Rear door forced and the controlled drugs cabinet emptied. The alarm sounded at 02:40 and the first unit arrived at 02:51. Shop camera shows one person in a grey hooded jacket leaving on foot toward the rail yard.',
+      people: [
+        { id: 'p1', role: 'victim', name: 'Helen Marsh', dob: '1968-03-14', phone: '555-0142', notes: 'Pharmacy owner. Has the stock list and the camera footage.' },
+        { id: 'p2', role: 'suspect', name: 'Unidentified', dob: '', phone: '', notes: 'About 5 ft 10, slim build, grey hooded jacket, white trainers. Limps on the left side.' },
+        { id: 'p3', role: 'witness', name: 'Joel Pinto', dob: '1991-11-02', phone: '555-0168', notes: 'Lives above the bakery opposite. Heard glass break, then saw one person run.' },
+        { id: 'p4', role: 'witness', name: 'Amara Nwosu', dob: '1984-07-21', phone: '555-0119', notes: 'Night bus driver. Dashcam may cover the corner of Alder and Fifth.' },
+      ],
+      vehicles: [{ id: 'v1', plate: 'KLT 2847', make: 'Panel van', colour: 'White', notes: 'Parked by the rail yard at 02:30. Gone when units arrived.' }],
+      evidence: [
+        { id: 'e1', label: 'Pry bar', place: 'Bin behind the pharmacy', photo: '', custody: [{ by: 'reyes', to: 'reyes', ...at(1, '03:25'), text: '' }, { by: 'reyes', to: 'okafor', ...at(1, '08:10'), text: 'Brought to the station.' }] },
+        { id: 'e2', label: 'Shop camera footage, 01:00 to 03:00', place: 'Pharmacy back office', photo: '', custody: [{ by: 'okafor', to: 'okafor', ...at(1, '10:40'), text: 'Copied from the owner\'s system.' }] },
+      ],
+      updates: [
+        note('reyes', 1, '03:20', 'Scene secured. Pry marks photographed on the rear door.'),
+        note('tran', 0, '09:15', 'Method matches the clinic break-in on Harbour Road last month. Comparing tool marks.'),
+      ],
+    },
+    {
+      id: 'c2', number: `${yr}-004807`, title: 'Cyclist struck at Mill Road crossing', offence: 'Hit and run', status: 'Open',
+      ...at(2, '17:55'), location: 'Mill Road at Canal Street', owner: 'whitfield', visibility: 'everyone', sharedWith: [],
+      summary: 'Dark blue pickup failed to stop after hitting a cyclist on the crossing. Likely damage to the front left headlight. All units asked to look out for the vehicle.',
+      people: [
+        { id: 'p1', role: 'victim', name: 'Tomas Eriksen', dob: '1999-05-30', phone: '555-0177', notes: 'Broken wrist. Treated at the county hospital and discharged.' },
+        { id: 'p2', role: 'witness', name: 'Priya Raman', dob: '1976-01-09', phone: '555-0103', notes: 'Was waiting to cross. Recalls a plate ending in 47.' },
+      ],
+      vehicles: [{ id: 'v1', plate: 'Ends in 47', make: 'Pickup', colour: 'Dark blue', notes: 'Likely front left headlight damage. Headed south.' }], evidence: [],
+      updates: [note('boone', 1, '11:05', 'Checked two body shops on the south side. No matching repair booked.')],
+    },
+    {
+      id: 'c3', number: `${yr}-004795`, title: 'Refund scam targeting retirees', offence: 'Fraud', status: 'Under review',
+      ...at(5, '10:30'), location: 'Lakeview Retirement Village', owner: 'haddad', changedAt: Date.now() - 72e5, changedBy: 'haddad', visibility: 'officers', sharedWith: ['okafor'],
+      summary: 'Three residents were called by someone claiming to be from their bank and asked to move savings to a new account. Two transfers were stopped in time.',
+      people: [
+        { id: 'p1', role: 'victim', name: 'Walter Sims', dob: '1947-09-18', phone: '555-0125', notes: 'Kept a written log of every call.' },
+        { id: 'p2', role: 'victim', name: 'Ruth Castellano', dob: '1944-12-01', phone: '555-0186', notes: 'Prefers visits in the morning.' },
+        { id: 'p3', role: 'suspect', name: 'Caller using the name "Mr. Dale"', dob: '', phone: '555-0199', notes: 'Number is likely spoofed. Asks for a one-time code in the first minute.' },
+      ],
+      vehicles: [], evidence: [],
+      updates: [],
+    },
+    {
+      id: 'c4', number: `${yr}-004781`, title: 'Tools taken from locked site van', offence: 'Theft', status: 'Open',
+      ...at(7, '06:15'), location: '40 Foundry Lane, east car park', owner: 'okafor', visibility: 'private', sharedWith: [],
+      summary: 'Van lock drilled overnight. Power tools and a surveying kit are missing. Serial numbers requested from the contractor.',
+      people: [{ id: 'p1', role: 'victim', name: 'Gareth Doyle', dob: '1980-04-26', phone: '555-0151', notes: 'Site foreman. Sending the serial numbers.' },
+        { id: 'p2', role: 'witness', name: 'Joel Pinto', dob: '1991-11-02', phone: '555-0168', notes: 'Delivers to the site cafe. Saw a white van by the east gate at about 05:30.' }],
+      vehicles: [], evidence: [],
+      updates: [],
+    },
+    {
+      id: 'c5', number: `${yr}-004768`, title: 'Bus shelter windows smashed', offence: 'Criminal damage', status: 'Closed',
+      ...at(12, '23:10'), location: 'Station Approach, stop C', owner: 'reyes', visibility: 'everyone', sharedWith: [],
+      summary: 'Two panes broken with a thrown object. Nobody hurt. The transit authority has repaired the shelter and does not want to pursue it.',
+      people: [{ id: 'p1', role: 'witness', name: 'Sofia Brandt', dob: '1995-08-12', phone: '555-0134', notes: 'Made the first call. Did not see who did it.' }],
+      vehicles: [], evidence: [],
+      updates: [note('lindqvist', 9, '14:00', 'Reviewed and closed at the request of the transit authority.')],
+    },
+    {
+      id: 'c6', number: `${yr}-004759`, title: 'Delivery van stolen while unloading', offence: 'Vehicle theft', status: 'Under review',
+      ...at(15, '13:25'), location: '9 Orchard Parade', owner: 'tran', visibility: 'private', sharedWith: [],
+      summary: 'White panel van taken with the keys inside. Recovered empty two streets away.',
+      people: [{ id: 'p1', role: 'victim', name: 'Yusuf Demir', dob: '1988-02-17', phone: '555-0160', notes: 'Driver. Was away from the van for about four minutes.' }],
+      vehicles: [{ id: 'v1', plate: 'KLT 2847', make: 'Panel van', colour: 'White', notes: 'Recovered. Held in the south yard.' }], evidence: [],
+      updates: [],
+    },
+  ];
+}
+
+/* Blotter front end. State lives in memory and localStorage; there is no server. */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+const ROLES = [
+  { key: 'victim', one: 'victim', many: 'Victims', hint: 'Injuries, losses, best time to contact' },
+  { key: 'suspect', one: 'suspect', many: 'Suspects', hint: 'Height, build, clothing, vehicle, last seen' },
+  { key: 'witness', one: 'witness', many: 'Witnesses', hint: 'What they saw or heard, and from where' },
+];
+const STATUSES = ['Open', 'Under review', 'Closed'];
+const VISIBILITY = [
+  { key: 'private', label: 'Only me', help: 'Nobody else can open it. Officers whose case shares a detail are told to contact you.' },
+  { key: 'officers', label: 'Specific officers', help: 'Only the officers you choose.' },
+  { key: 'everyone', label: 'Everyone', help: 'Every officer in the department.' },
+];
+const FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'mine', label: 'Mine' },
+  { key: 'shared', label: 'Shared with me' },
+  { key: 'everyone', label: 'Department' },
+];
+const ICON = {
+  moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="11.500" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.500" fill="currentColor"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500s-7-6.200-7-11.500a7 7 0 0 1 14 0c0 5.300-7 11.500-7 11.500z"/><circle cx="12" cy="10" r="2.500"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.500"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+};
+
+/* ---------- storage ---------- */
+const store = {
+  get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast('This browser is out of storage. New changes will be lost when you close the page.'); } },
+};
+let cases = store.get('blotter-cases-2') || sampleCases();
+let meId = store.get('blotter-me') || 'okafor';
+let filter = 'all';
+let query = '';
+let draft = null; // the case being created or edited
+const seen = store.get('blotter-seen') || {};
+const save = () => store.set('blotter-cases-2', cases);
+
+/* ---------- helpers ---------- */
+const officer = (id) => OFFICERS.find((o) => o.id === id);
+const fullTitle = (o) => `${o.rank} ${o.name}`;
+const initials = (name) => name.split(' ').map((w) => w[0]).slice(0, 2).join('');
+const avatar = (o) => `<span class="avatar" aria-hidden="true">${esc(initials(o.name))}</span>`;
+const canSee = (c) => c.owner === meId || c.visibility === 'everyone' || (c.visibility === 'officers' && c.sharedWith.includes(meId));
+const stamp = (c) => `${c.date}T${c.time || '00:00'}`;
+const pad = (n) => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const nowTime = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtDate = (date, opts = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) =>
+  new Date(`${date}T12:00`).toLocaleDateString(undefined, opts);
+const shortDate = (date) => fmtDate(date, { month: 'short', day: 'numeric' });
+const age = (dob) => {
+  const [y, m, d] = dob.split('-').map(Number);
+  const n = new Date();
+  return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0);
+};
+const listNames = (names) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+
+function accessText(c) {
+  if (c.visibility === 'everyone') return 'Everyone in the department can see this case.';
+  if (c.visibility === 'private') return c.owner === meId ? 'Only you can see this case.' : 'Only the case owner can see this case.';
+  const others = c.sharedWith.filter((id) => id !== meId).map((id) => officer(id).name);
+  if (c.owner === meId) return `Shared with ${listNames(others)}.`;
+  return others.length ? `Shared with you, ${listNames(others)}.` : 'Shared with you.';
+}
+
+/* ---------- linked cases ---------- */
+const KIND_LABEL = { phone: 'phone', name: 'name', plate: 'plate', place: 'location' };
+const NORM = {
+  phone: (v) => { const d = (v || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length >= 7 ? d : ''; },
+  // One-word names and unknown people match far too much to be useful.
+  name: (v) => { const n = (v || '').trim().toLowerCase(); return n.includes(' ') && !/^(?:unidentified|unknown|caller)/.test(n) ? n : ''; },
+  plate: (v) => { const p = (v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return p.length >= 4 && !p.startsWith('ENDS') ? p : ''; },
+  place: (v) => { const p = (v || '').split(',')[0].toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\bstreet\b/, 'st').replace(/\broad\b/, 'rd').replace(/\blane\b/, 'ln').replace(/\bavenue\b/, 'ave').trim(); return p.length >= 6 ? p : ''; },
+};
+function matchKeys(c) {
+  const all = [['place', c.location], ...c.people.flatMap((p) => [['phone', p.phone], ['name', p.name]]), ...c.vehicles.map((v) => ['plate', v.plate])];
+  return all.map(([kind, value]) => ({ kind, value, n: NORM[kind](value) })).filter((k) => k.n).map((k) => ({ ...k, key: `${k.kind}:${k.n}` }));
+}
+function links(c) {
+  const mine = matchKeys(c);
+  return cases.filter((o) => o.id !== c.id).map((o) => {
+    const theirs = new Set(matchKeys(o).map((k) => k.key));
+    const shared = [...new Map(mine.filter((k) => theirs.has(k.key)).map((k) => [k.key, k])).values()];
+    return { other: o, shared };
+  }).filter((l) => l.shared.length).sort((a, b) => b.shared.length - a.shared.length);
+}
+
+function matchHint(kind, value) {
+  const n = NORM[kind]?.(value);
+  if (!n) return '';
+  const key = `${kind}:${n}`;
+  const hits = cases.filter((c) => c.id !== draft?.id && matchKeys(c).some((k) => k.key === key));
+  if (!hits.length) return '';
+  const open = hits.filter(canSee).map((c) => `case ${c.number}`);
+  const shut = [...new Set(hits.filter((c) => !canSee(c)).map((c) => fullTitle(officer(c.owner))))];
+  return [open.length ? `Also in ${listNames(open)}.` : '', shut.length ? `Also in a case you can't open. Contact ${listNames(shut)}.` : ''].filter(Boolean).join(' ');
+}
+
+function touch(c) { c.changedAt = Date.now(); c.changedBy = meId; }
+function newsLabel(c) {
+  if (c.changedBy === meId || !c.changedAt) return '';
+  const at = seen[meId]?.[c.id] || 0;
+  return c.changedAt <= at ? '' : at || c.owner === meId ? 'Updated' : 'New';
+}
+function markSeen(c) {
+  if (!newsLabel(c)) return;
+  (seen[meId] ||= {})[c.id] = Date.now();
+  store.set('blotter-seen', seen);
+}
+
+
+function nextNumber() {
+  const year = new Date().getFullYear();
+  const max = Math.max(4800, ...cases.map((c) => c.number.match(/^(\d{4})-(\d+)$/)).filter((m) => m && +m[1] === year).map((m) => +m[2]));
+  return `${year}-${String(max + 1).padStart(6, '0')}`;
+}
+
+let toastTimer;
+function toast(text, undo) {
+  const el = $('#toast');
+  el.innerHTML = `<span>${esc(text)}</span>`;
+  if (undo) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Undo';
+    b.onclick = () => { undo(); el.classList.remove('show'); };
+    el.append(b);
+  }
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), undo ? 8000 : 4000);
+}
+
+/* ---------- routing ---------- */
+function route() {
+  const [view = '', id = ''] = location.hash.slice(1).split('-');
+  return ['case', 'edit', 'new', 'voice', 'review'].includes(view) ? { view, id } : { view: '', id: '' };
+}
+const go = (hash) => { if (location.hash === hash) render(); else location.hash = hash; };
+
+let lastHash = null;
+function render() {
+  const { view, id } = route();
+  const moved = lastHash !== null && lastHash !== location.hash;
+  lastHash = location.hash;
+  document.body.dataset.view = view || 'list';
+  renderChrome();
+
+  if (view !== 'voice' && (voice.listening || voice.demo)) stopListening();
+  if (view !== 'edit' && draft?.key.startsWith('edit')) draft = null; // leaving an edit drops it
+  if (view === 'voice') {
+    renderVoice();
+  } else if (view === 'review') {
+    if (draft?.key !== 'review') return go('#voice');
+    renderForm('review');
+  } else if (view === 'new' || view === 'edit') {
+    const existing = view === 'edit' && cases.find((c) => c.id === id && c.owner === meId);
+    if (view === 'edit' && !existing) return go('#cases');
+    const key = view + id;
+    if (draft?.key !== key) draft = existing ? { ...structuredClone(existing), key } : blankDraft(key);
+    renderForm(view);
+  } else {
+    renderDetail(id);
+    renderList();
+  }
+  if (moved) { window.scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
+}
+
+/* ---------- top bar ---------- */
+function renderChrome() {
+  const me = officer(meId);
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('#theme-btn').innerHTML = dark ? ICON.sun : ICON.moon;
+  $('#theme-btn').setAttribute('aria-label', dark ? 'Switch to day colours' : 'Switch to night colours');
+  $('#theme-btn').title = dark ? 'Day colours' : 'Night colours';
+  $('#account-btn').innerHTML = `${avatar(me)}<span class="account-name">${esc(me.name)}</span>`;
+  $('#account-btn').setAttribute('aria-label', `Signed in as ${fullTitle(me)}. Switch officer`);
+  $('#account-menu').innerHTML = `
+    <p class="menu-note">Demo only. Switch officer to see what others can see.</p>
+    ${OFFICERS.map((o) => `<button type="button" data-action="switch" data-id="${o.id}" ${o.id === meId ? 'aria-current="true"' : ''}>
+      ${avatar(o)}<span><strong>${esc(o.name)}</strong><small>${esc(o.rank)}, badge ${o.badge}</small></span></button>`).join('')}
+    <button type="button" class="menu-reset" data-action="reset">Reset sample cases</button>`;
+}
+
+/* ---------- dictation parser ----------
+   Turns spoken text into case fields with plain rules, in the browser.
+   Swap parseDictation() for a language model call when there is a back end. */
+const DIGIT = { zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+const HOURS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const MONTH_RE = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const OFFENCE_WORDS = [
+  [/\bhit[ -]and[ -]run\b/i, 'Hit and run'],
+  [/\b(?:vehicle|car|auto|van|truck) theft\b|\bstolen (?:car|vehicle|van|truck)\b|\bcarjack/i, 'Vehicle theft'],
+  [/\bburglar|\bbreak[ -]?in\b|\bbroke in(?:to)?\b/i, 'Burglary'],
+  [/\brobber|\brobbed\b|\bmugg(?:ed|ing)/i, 'Robbery'],
+  [/\bassault|\battacked\b/i, 'Assault'],
+  [/\bvandal|\bcriminal damage\b|\bgraffiti\b/i, 'Criminal damage'],
+  [/\bfraud|\bscam/i, 'Fraud'],
+  [/\bmissing (?:person|child|teen)/i, 'Missing person'],
+  [/\btheft\b|\bstole\b|\bstolen\b|\bshoplift|\blarceny\b/i, 'Theft'],
+];
+const COLOURS = 'black|white|silver|gr[ae]y|red|blue|green|yellow|orange|brown|gold|beige|tan|maroon|purple';
+const NAME_STOP = new Set(('phone number cell mobile telephone contact born date dob is was were are who has had have says said saw seen heard lives lived works worked '
+  + 'he she they his her their him them it and at with wearing about around approximately on in from near by called reports reported states stated told '
+  + 'male female man woman boy girl white black asian hispanic tall short slim heavy adult teenager teen young older elderly unidentified unknown not no '
+  + 'driver owner fled left ran drove last first name the a an to for that this victim suspect witness vehicle evidence plate age aged also can could '
+  + 'was were did does didn\'t got gave took described heading headed armed possibly probably').split(' '));
+const PLATE_STOP = new Set('and has had was is in on it at to of the he she they no not by for but with seen'.split(' '));
+const SMALL = new Set('and at of the on in by near to'.split(' '));
+
+const cap = (s) => s && s[0].toUpperCase() + s.slice(1);
+const titleCase = (s) => s.split(' ').map((w, i) => (i && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : cap(w))).join(' ');
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const tidy = (s) => cap(s.replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').replace(/([,.])(?:\s*[,.])+/g, '$1')
+  .replace(/^(?:[\s,.;:-]+|(?:and|is|was|who|that|a|an)\s+)+/i, '')
+  .replace(/(?:[\s,;:-]+|\s(?:and|with|his|her|their|the|is|there is|there was|also))+\.?$/i, '').trim());
+
+function normaliseSpeech(raw) {
+  const digit = Object.keys(DIGIT).join('|');
+  return raw.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ')
+    // "five five five oh one two three" becomes digits
+    .replace(new RegExp(`\\b(?:(?:${digit})[\\s-]+){2,}(?:${digit})\\b`, 'gi'), (m) => m.split(/[\s-]+/).map((w) => DIGIT[w.toLowerCase()]).join(''))
+    .replace(new RegExp(`\\b(${Object.keys(HOURS).join('|')})(?=\\s+(?:a\\.?\\s?m\\b|p\\.?\\s?m\\b|o'?clock|thirty|fifteen|forty[ -]five))`, 'gi'), (m) => HOURS[m.toLowerCase()])
+    .replace(/\b(\d{1,2}) (thirty|fifteen|forty[ -]five)\b/gi, (_, h, m) => `${h}:${/^t/i.test(m) ? 30 : /^fi/i.test(m) ? 15 : 45}`)
+    .trim();
+}
+
+function parseDay(text) {
+  const now = new Date();
+  const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return isoDay(d); };
+  const make = (y, mo, d, given) => {
+    let date = new Date(y, mo, d);
+    if (date.getMonth() !== mo) return '';
+    if (!given && date > now) date = new Date(y - 1, mo, d);
+    return isoDay(date);
+  };
+  let m;
+  if ((m = text.match(new RegExp(`\\b(${MONTH_RE})\\.? (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? ((?:19|20)\\d\\d))?`, 'i'))))
+    return { iso: make(+(m[3] || now.getFullYear()), MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()), +m[2], m[3]), match: m[0] };
+  if ((m = text.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)? (?:of )?(${MONTH_RE})\\b(?:,? ((?:19|20)\\d\\d))?`, 'i'))))
+    return { iso: make(+(m[3] || now.getFullYear()), MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()), +m[1], m[3]), match: m[0] };
+  if ((m = text.match(/\b(\d{1,2})\/(\d{1,2})\/((?:19|20)\d\d)\b/)))
+    return { iso: make(+m[3], m[1] - 1, +m[2], true), match: m[0] };
+  if ((m = text.match(/\b(?:yesterday|last night)\b/i))) return { iso: ago(1), match: m[0] };
+  if ((m = text.match(/\b(?:today|tonight|this (?:morning|afternoon|evening)|just now)\b/i))) return { iso: ago(0), match: m[0] };
+  if ((m = text.match(new RegExp(`\\b(${DAYS.join('|')})\\b`, 'i')))) return { iso: ago((now.getDay() - DAYS.indexOf(m[1].toLowerCase()) + 7) % 7 || 7), match: m[0] };
+  return { iso: '', match: '' };
+}
+
+function parseTime(text) {
+  let m;
+  const two = (n) => String(n).padStart(2, '0');
+  if ((m = text.match(/\b(\d{1,2})(?:[:. ]([0-5]\d))?\s*([ap])\.?\s?m\b/i)) && +m[1] >= 1 && +m[1] <= 12) return `${two((+m[1] % 12) + (/p/i.test(m[3]) ? 12 : 0))}:${m[2] || '00'}`;
+  if ((m = text.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/))) return `${two(m[1])}:${m[2]}`;
+  if ((m = text.match(/\b([01]\d|2[0-3])([0-5]\d) hours\b/i))) return `${m[1]}:${m[2]}`;
+  if (/\b(?:noon|midday)\b/i.test(text)) return '12:00';
+  if (/\bmidnight\b/i.test(text)) return '00:00';
+  return '';
+}
+
+function cutPlace(s) {
+  const when = new RegExp(`[.;]|,?\\s+(?:(?:on |last |this )?(?:${DAYS.join('|')})|(?:on )?(?:${MONTH_RE})\\.? \\d|today|yesterday|tonight|last night|this (?:morning|afternoon|evening)|(?:at |around |about |at about |at around )?(?:\\d{1,2}(?:[:. ]\\d\\d)?\\s*[ap]\\.?\\s?m\\b|\\d{1,2}:\\d\\d|\\d{4} hours|noon|midnight)|(?:it )?happened|where|when)`, 'i');
+  const i = s.search(when);
+  return titleCase((i < 0 ? s : s.slice(0, i)).replace(/^[\s,:-]*(?:(?:is|was|at)\s+)?(?:the\s+)?/i, '').replace(/[\s,]+$/, '').split(' ').slice(0, 10).join(' '));
+}
+function findPlace(s) {
+  let m = s.match(/\b\d{1,5}(?:\s+[a-z'.]+){0,4}?\s+(?:street|st|road|rd|avenue|ave|lane|ln|drive|dr|boulevard|blvd|court|ct|way|place|parade|highway|square|terrace)\b.*/i);
+  if (m && !/^\d+\s*[ap]\.?m/i.test(m[0])) return cutPlace(m[0]);
+  m = s.match(/\b(?:at|near|outside|inside|behind|on)\s+(?!\d{1,2}(?:[:. ]\d\d)?\s*[ap]\.?\s?m\b|\d{1,2}:\d\d|\d{4} hours|noon|midnight|around|about|my way)(.+)/i);
+  if (!m || parseDay(m[1].split(' ').slice(0, 2).join(' ')).match) return '';
+  return cutPlace(m[1]);
+}
+
+function takeName(str) {
+  const s = str.replace(/^[\s,:.-]*(?:(?:is|was|are|were|named?|called|by the name of|his|her|their|name|mr|mrs|ms|goes by)\b[\s,:.']*)*/i, '');
+  const words = [];
+  let rest = s;
+  if (/^(?:is |an? )?(?:unidentified|unknown|not (?:known|identified))\b/i.test(s)) return { name: 'Unidentified', rest: s.replace(/^(?:is |an? )?(?:unidentified|unknown|not (?:known|identified))\b/i, '') };
+  while (words.length < 3) {
+    const m = rest.match(/^\s*([a-z][a-z'-]*)([,.;]?)/i);
+    if (!m || NAME_STOP.has(m[1].toLowerCase())) break;
+    words.push(cap(m[1]));
+    rest = rest.slice(m[0].length);
+    if (m[2]) break;
+  }
+  return { name: words.join(' '), rest };
+}
+
+function parsePerson(seg) {
+  let s = seg;
+  const p = { name: '', dob: '', phone: '', notes: '' };
+  s = s.replace(/(?:,?\s*(?:and )?(?:(?:his|her|their) )?)\b(?:born(?: on)?|date of birth(?: is)?|d\.?o\.?b\.?(?: is)?)\s+(.*)/i, (all, after) => {
+    const day = parseDay(after.slice(0, 26));
+    if (!day.iso) return all;
+    p.dob = day.iso;
+    return ` ${after.replace(day.match, '')}`;
+  });
+  s = s.replace(/(?:,?\s*(?:and )?(?:(?:his|her|their|the) )?(?:(?:phone|cell|mobile|contact|telephone)\b\s*)?(?:number\b)?(?:'s| is| at)?[\s,:]*)?(\+?\(?\d[\d\s().-]{5,}\d)/i, (all, num) => {
+    let d = num.replace(/\D/g, '');
+    if (d.length === 11 && d[0] === '1') d = d.slice(1);
+    if (d.length !== 7 && d.length !== 10) return all;
+    p.phone = d.length === 7 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+    return ' , ';
+  });
+  const named = s.match(/\b(?:(?:his|her|their|the)\s+)?(?:name(?:'s| is)?|named)\s+(.+)/i);
+  if (named) {
+    const t = takeName(named[1]);
+    if (t.name) { p.name = t.name; s = `${s.slice(0, named.index)} ${t.rest}`; }
+  }
+  if (!p.name) { const t = takeName(s); p.name = t.name; s = t.rest; }
+  p.notes = tidy(s);
+  if (p.notes.length < 4) p.notes = '';
+  return p;
+}
+
+function parseVehicle(seg) {
+  const v = { plate: '', make: '', colour: '', notes: '' };
+  let s = seg.replace(/^[\s,:.-]*(?:is|was)?\s*(?:an? |the )?/i, '');
+  const pm = s.match(/,?\s*(?:with )?(?:the )?(?:licen[cs]e )?plate(?: number)?(?: is| was)?(?: (?:ending|ends)(?: in| with)?)?\s+/i);
+  if (pm) {
+    const partial = /end/i.test(pm[0]);
+    let after = s.slice(pm.index + pm[0].length);
+    let plate = '';
+    for (;;) {
+      const t = after.match(/^\s*([a-z0-9-]{1,8})([,.;]?)/i);
+      if (!t || PLATE_STOP.has(t[1].toLowerCase()) || (!/\d/.test(t[1]) && (t[1].length > 3 || /\d$/.test(plate) && t[1].length > 3)) || (plate + t[1]).length > 9) break;
+      plate += (plate ? ' ' : '') + t[1].toUpperCase();
+      after = after.slice(t[0].length);
+      if (t[2]) break;
+    }
+    if (plate) { v.plate = partial ? `Ends in ${plate}` : plate; s = `${s.slice(0, pm.index)} , ${after}`; }
+  }
+  const cm = s.match(new RegExp(`\\b(?:(?:dark|light) )?(?:${COLOURS})\\b`, 'i'));
+  if (cm && cm.index < 30) { v.colour = cap(cm[0].toLowerCase()); s = s.slice(0, cm.index) + s.slice(cm.index + cm[0].length); }
+  const words = [];
+  for (;;) {
+    const t = s.match(/^\s*([a-z0-9-]+)([,.;]?)/i);
+    if (!t || words.length > 3 || (NAME_STOP.has(t[1].toLowerCase()) && !words.length === false) || NAME_STOP.has(t[1].toLowerCase()) || /ing$/i.test(t[1])) break;
+    words.push(t[1]); s = s.slice(t[0].length);
+    if (t[2]) break;
+  }
+  v.make = cap(words.join(' '));
+  v.notes = tidy(s);
+  if (v.notes.length < 4) v.notes = '';
+  return v;
+}
+
+function parseEvidence(seg) {
+  let s = seg.replace(/^[\s,:.-]*(?:is|was|includes?)?\s*(?:an? |the |some )?/i, '');
+  const m = s.match(/,?\s*(?:was |were |that was )?(?:found|recovered|located|collected)\s+(.+)/i);
+  let place = '';
+  if (m) { place = tidy(m[1]); s = s.slice(0, m.index); }
+  return { label: tidy(s).replace(/\.$/, ''), place: place.replace(/\.$/, '') };
+}
+
+const MARKERS = [
+  ['number', /\bcase number(?: is)?\b/gi],
+  ['title', /\b(?:the )?title(?: is)?\b/gi],
+  ['summary', /\b(?:the )?(?:summary|what happened|case notes?)(?: is| was)?\b/gi],
+  ['where', /(?<!\b(?:his|her|their) )\b(?:the )?(?:location|address)(?: is| was)?\b/gi],
+  ['when', /\b(?:the )?(?:date and time|date|time)(?: is| was)\b|\b(?:it |this |incident )?(?:happened|occurred)\b/gi],
+  ['vehicle', /\b(?:the |an? |another )?(?:(?:suspect|victim)(?:'s|s)? (?:vehicle|car|van|truck)|(?:stolen )?vehicle(?! theft))\b/gi],
+  ['plate', /\b(?:licen[cs]e )?plate\b/gi],
+  ['evidence', /\b(?:(?:the|an?|another|new|first|second|piece of|item of) )*evidence(?: item)?\b/gi],
+  ['person', /\b(?:(?:this is|there is|there's|there was|there were|we have|i have|there are|and) )*(?:(?:an?|the|our|my|one|another|first|second|third|new|other|no) )*(victim|suspect|witness)(es|s)?\b/gi],
+];
+
+function parseDictation(raw) {
+  const text = normaliseSpeech(raw);
+  const out = { number: '', title: '', offence: '', date: '', time: '', location: '', summary: '', people: [], vehicles: [], evidence: [] };
+  if (!text) return out;
+
+  let marks = MARKERS.flatMap(([kind, re]) => [...text.matchAll(re)].map((m) => ({ kind, start: m.index, end: m.index + m[0].length, text: m[0], role: m[1]?.toLowerCase(), plural: Boolean(m[2]) })));
+  marks.sort((a, b) => a.start - b.start || b.end - a.end);
+  const kept = [];
+  for (const m of marks) {
+    const last = kept.at(-1);
+    if (last && m.start < last.end) continue;
+    if (m.kind === 'plate') { if (last?.kind === 'vehicle') continue; m.kind = 'vehicle'; m.end = m.start; }
+    // Inside a summary, only an explicit new sentence starts another section.
+    if (last?.kind === 'summary' && !/[.!?]\s*$/.test(text.slice(0, m.start))) continue;
+    kept.push(m);
+  }
+  const seg = (m, i) => text.slice(m.end, kept[i + 1]?.start ?? text.length);
+  const lead = text.slice(0, kept[0]?.start ?? text.length)
+    .replace(/\b(?:okay |ok |hey )?(?:(?:please )?(?:start|starting|create|creating|open|opening|begin|log|report)(?:ing)?\s+)?(?:an? )?new case\b[\s,.:]*/i, '').trim();
+  let when = lead;
+
+  kept.forEach((m, i) => {
+    const s = seg(m, i);
+    if (m.kind === 'number') { const d = s.match(/^[\s:]*([\d][\d\s-]*\d)/); if (d) { const x = d[1].replace(/\D/g, ''); out.number = x.length > 6 && /^20/.test(x) ? `${x.slice(0, 4)}-${x.slice(4)}` : x; when += ` . ${s.slice(d[0].length)}`; } }
+    if (m.kind === 'title') out.title = tidy(s).replace(/\.$/, '');
+    if (m.kind === 'summary') { out.summary = tidy(s); when += ` . ${s}`; }
+    if (m.kind === 'where') { out.location = cutPlace(s); when += ` . ${s}`; }
+    if (m.kind === 'when') when += ` . ${s}`;
+    if (m.kind === 'vehicle') out.vehicles.push(parseVehicle(s));
+    if (m.kind === 'evidence') { const e = parseEvidence(s); if (e.label) out.evidence.push(e); }
+    if (m.kind === 'person') {
+      if (/\bno /i.test(m.text)) return;
+      const chunks = m.plural ? s.replace(/^\s*(?:are|were|is)\s+/i, '').split(/\s*,\s*(?:and )?|\s+and\s+/).map((c) => c.replace(/[.\s]+$/, '')) : [];
+      if (chunks.length > 1 && chunks.every((c) => /^[a-z'-]+(?: [a-z'-]+){0,2}$/i.test(c) && !NAME_STOP.has(c.split(' ')[0].toLowerCase()))) {
+        chunks.forEach((c) => out.people.push({ role: m.role, name: titleCase(c), dob: '', phone: '', notes: '' }));
+        return;
+      }
+      const p = { role: m.role, ...parsePerson(s) };
+      const prev = out.people.findLast((x) => x.role === p.role);
+      // "The suspect ran north" adds to the last suspect instead of making a new one.
+      if (!p.name && prev && !/\b(?:another|second|third|other|new)\b/i.test(m.text)) {
+        prev.notes = [prev.notes.replace(/\.$/, ''), p.notes].filter(Boolean).join('. ');
+        prev.phone ||= p.phone; prev.dob ||= p.dob;
+        return;
+      }
+      if (!p.name && p.role === 'suspect') p.name = 'Unidentified';
+      if (p.name || p.phone || p.notes) out.people.push(p);
+    }
+  });
+
+  out.offence = (OFFENCE_WORDS.find(([re]) => re.test(`${lead} ${out.title} ${out.summary}`)) || OFFENCE_WORDS.find(([re]) => re.test(text)) || [])[1] || '';
+  out.location ||= findPlace(when);
+  out.date = parseDay(when).iso;
+  out.time = parseTime(when);
+  if (out.time && !out.date) out.date = isoDay(new Date());
+  out.summary ||= lead.split(' ').length > 4 ? tidy(lead) : '';
+  if (!out.title && out.offence) out.title = out.location ? `${out.offence} at ${out.location.split(',')[0]}` : out.offence;
+  return out;
+}
+
+/* ---------- case list ---------- */
+function visibleCases() {
+  const q = query.trim().toLowerCase();
+  return cases
+    .filter(canSee)
+    .filter((c) => filter === 'all'
+      || (filter === 'mine' && c.owner === meId)
+      || (filter === 'shared' && c.owner !== meId && c.visibility === 'officers')
+      || (filter === 'everyone' && c.visibility === 'everyone'))
+    .filter((c) => !q || [c.number, c.title, c.location, c.offence, c.status, ...c.people.flatMap((p) => [p.name, p.phone]), ...c.vehicles.map((v) => v.plate)].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => stamp(b).localeCompare(stamp(a)));
+}
+
+function shownId(list = visibleCases()) {
+  const { view, id } = route();
+  return view === 'case' ? id : list[0]?.id;
+}
+
+function renderList() {
+  $('#filters').innerHTML = FILTERS.map((f) =>
+    `<button type="button" data-action="filter" data-key="${f.key}" aria-pressed="${f.key === filter}">${f.label}</button>`).join('');
+  const list = visibleCases();
+  const current = shownId(list);
+  $('#case-list').innerHTML = list.map((c) => `
+    <li><a href="#case-${c.id}" ${c.id === current ? 'aria-current="page"' : ''}>
+      <span class="row-top"><span class="num">${esc(c.number)}</span>${statusTag(c.status)}</span>
+      <strong>${esc(c.title)}</strong>
+      ${newsLabel(c) ? `<span class="news">${newsLabel(c)}</span>` : ''}
+      <span class="row-place">${esc(c.location)}</span>
+      <span class="row-meta"><time datetime="${stamp(c)}">${shortDate(c.date)}, ${c.time}</time><span>${c.owner === meId ? 'Yours' : esc(officer(c.owner).name)}</span></span>
+    </a></li>`).join('') || `<li class="empty">${emptyText()}</li>`;
+}
+
+function emptyText() {
+  if (query.trim()) return `<p>No case matches "${esc(query.trim())}".</p><button type="button" class="btn" data-action="clear">Clear search</button>`;
+  if (filter === 'shared') return '<p>Cases other officers share with you will show up here.</p>';
+  if (filter === 'everyone') return '<p>Cases shared with the whole department will show up here.</p>';
+  return '<p>You have no cases yet.</p><a class="btn" href="#new">Create a case</a>';
+}
+
+const statusTag = (s) => `<span class="status s-${s.split(' ')[0].toLowerCase()}">${s}</span>`;
+
+/* ---------- case detail ---------- */
+function renderDetail(id) {
+  const c = cases.find((x) => x.id === (id || shownId()));
+  const main = $('#main');
+  if (!c || !canSee(c)) {
+    document.title = 'Blotter';
+    main.innerHTML = id
+      ? `<div class="blank"><h1>You can't open this case</h1><p>It isn't shared with you, or it no longer exists. Ask the case owner for access.</p><a class="btn" href="#cases">Back to cases</a></div>`
+      : `<div class="blank"><h1>No case selected</h1><p>Pick a case from the list, or start a new one.</p></div>`;
+    return;
+  }
+  if (id) markSeen(c);
+  const mine = c.owner === meId;
+  const owner = officer(c.owner);
+  document.title = `${c.number} ${c.title}`;
+  main.innerHTML = `
+    <a class="back" href="#cases">${ICON.back}All cases</a>
+    <article class="folder">
+      <div class="folder-tab num">${esc(c.number)}</div>
+      <div class="sheet">
+        <header class="case-head">
+          <div class="case-title">
+            <h1>${esc(c.title)}</h1>
+            <p class="access">${esc(accessText(c))}</p>
+          </div>
+          ${mine ? `<div class="case-actions">
+            <a class="btn" href="#edit-${c.id}">Edit</a>
+            <button type="button" class="btn strong" data-action="share" data-id="${c.id}">Share</button>
+          </div>` : ''}
+        </header>
+        <dl class="facts">
+          <div><dt>Date and time</dt><dd><time datetime="${stamp(c)}">${fmtDate(c.date)}, ${c.time}</time></dd></div>
+          <div><dt>Location</dt><dd>${esc(c.location)}</dd></div>
+          <div><dt>Offence</dt><dd>${esc(c.offence || 'Not set')}</dd></div>
+          <div><dt>Status</dt><dd>${mine
+            ? `<select aria-label="Case status" data-action="status" data-id="${c.id}">${STATUSES.map((s) => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select>`
+            : statusTag(c.status)}</dd></div>
+          <div><dt>Case owner</dt><dd>${esc(fullTitle(owner))}<small>Badge ${owner.badge}, ${esc(owner.unit)}</small></dd></div>
+        </dl>
+        ${c.summary ? `<section class="summary"><h2>Summary</h2><p>${esc(c.summary)}</p></section>` : ''}
+        <section aria-labelledby="people-h">
+          <h2 id="people-h">People involved</h2>
+          <div class="people">${ROLES.map((r) => peopleColumn(c, r)).join('')}</div>
+        </section>
+        ${vehiclesSection(c)}
+        ${evidenceSection(c)}
+        ${linkedSection(c)}
+        <section class="updates" aria-labelledby="updates-h">
+          <h2 id="updates-h">Updates</h2>
+          ${c.updates.length ? `<ol>${c.updates.map((u) => `<li>${avatar(officer(u.by))}<div>
+            <p class="who"><strong>${esc(officer(u.by).name)}</strong><time datetime="${u.date}T${u.time}">${shortDate(u.date)}, ${u.time}</time></p>
+            <p>${esc(u.text)}</p></div></li>`).join('')}</ol>` : '<p class="none">No updates yet.</p>'}
+          <form data-form="update" data-id="${c.id}">
+            <label for="update-text">Add an update</label>
+            <textarea id="update-text" name="text" rows="2" required placeholder="What changed, and what happens next"></textarea>
+            <button type="submit" class="btn">Post update</button>
+          </form>
+        </section>
+      </div>
+    </article>`;
+}
+
+function peopleColumn(c, r) {
+  const people = c.people.filter((p) => p.role === r.key);
+  return `<div class="col role-${r.key}">
+    <h3>${r.many}<span class="count">${people.length}</span></h3>
+    ${people.length ? `<ul>${people.map((p) => `<li>
+      <strong>${esc(p.name)}</strong>
+      ${p.dob ? `<span class="detail">Born ${fmtDate(p.dob, { month: 'short', day: 'numeric', year: 'numeric' })} (age ${age(p.dob)})</span>` : ''}
+      ${p.phone ? `<a class="detail" href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(p.phone)}</a>` : ''}
+      ${p.notes ? `<p>${esc(p.notes)}</p>` : ''}
+    </li>`).join('')}</ul>` : `<p class="none">None recorded.</p>`}
+  </div>`;
+}
+
+function linkedSection(c) {
+  const found = links(c);
+  if (!found.length) return '';
+  return `<section class="linked" aria-labelledby="linked-h">
+    <h2 id="linked-h">Linked cases</h2>
+    <p class="none">A match is a lead, not proof. Check it before acting on it.</p>
+    <ul>${found.map(({ other, shared }) => {
+      const why = shared.map((k) => `<li>Same ${KIND_LABEL[k.kind]}: <strong>${esc(k.value)}</strong></li>`).join('');
+      const o = officer(other.owner);
+      return canSee(other)
+        ? `<li><a class="linked-title" href="#case-${other.id}">${esc(other.title)}</a><span class="detail">${esc(other.number)}</span><ul class="why">${why}</ul></li>`
+        : `<li><span class="linked-title">A case you can't open</span><span class="detail">Contact ${esc(fullTitle(o))}, badge ${o.badge}</span><ul class="why">${why}</ul></li>`;
+    }).join('')}</ul></section>`;
+}
+
+function vehiclesSection(c) {
+  if (!c.vehicles.length) return '';
+  return `<section aria-labelledby="veh-h"><h2 id="veh-h">Vehicles</h2><ul class="items">${c.vehicles.map((v) => `<li>
+    ${v.plate ? `<span class="plate num">${esc(v.plate)}</span>` : ''}
+    <div><strong>${esc([v.colour, v.colour ? v.make && v.make[0].toLowerCase() + v.make.slice(1) : v.make].filter(Boolean).join(' ') || 'No description')}</strong>${v.notes ? `<p>${esc(v.notes)}</p>` : ''}</div></li>`).join('')}</ul></section>`;
+}
+
+const holderOf = (e, c) => e.custody.at(-1)?.to || c.owner;
+function evidenceSection(c) {
+  if (!c.evidence.length) return '';
+  return `<section aria-labelledby="ev-h"><h2 id="ev-h">Evidence</h2><ul class="items evidence">${c.evidence.map((e) => {
+    const holder = holderOf(e, c);
+    const canMove = holder === meId || c.owner === meId;
+    return `<li>
+      ${e.photo ? `<img src="${esc(e.photo)}" alt="Photo of ${esc(e.label)}">` : ''}
+      <div><strong>${esc(e.label)}</strong>
+        ${e.place ? `<span class="detail">Found: ${esc(e.place)}</span>` : ''}
+        <span class="detail">Held by ${holder === meId ? 'you' : esc(fullTitle(officer(holder)))}</span>
+        <details data-ev="${e.id}"><summary>Who has handled this</summary>
+          <ol>${e.custody.map((x) => `<li><time datetime="${x.date}T${x.time}">${shortDate(x.date)}, ${x.time}</time> ${x.by === x.to ? `${esc(officer(x.by).name)} logged it` : `${esc(officer(x.by).name)} to ${esc(officer(x.to).name)}`}${x.text ? `<p>${esc(x.text)}</p>` : ''}</li>`).join('')}</ol>
+          ${canMove ? `<form data-form="custody" data-id="${c.id}" data-ev="${e.id}">
+            <label for="to-${e.id}">Hand over to</label>
+            <select id="to-${e.id}" name="to" required><option value="">Choose an officer</option>${OFFICERS.filter((o) => o.id !== holder).map((o) => `<option value="${o.id}">${esc(o.name)}, badge ${o.badge}</option>`).join('')}</select>
+            <label for="why-${e.id}">Reason <span class="opt">(optional)</span></label>
+            <input id="why-${e.id}" name="why" placeholder="Lab testing, storage, court" autocomplete="off">
+            <button type="submit" class="btn">Record handover</button></form>` : ''}
+        </details></div></li>`;
+  }).join('')}</ul></section>`;
+}
+
+/* ---------- create, review and edit ---------- */
+const field = (name, label, control, opts = {}) => `
+  <div class="field ${opts.cls || ''}">
+    <label for="f-${name}">${label}${opts.optional ? ' <span class="opt">(optional)</span>' : ''}</label>
+    ${control}
+    ${opts.missed ? '<p class="missed">Not heard. Please add it.</p>' : ''}
+    <p class="match" id="m-${name}">${esc(opts.match || '')}</p>
+    <p class="error" id="e-${name}"></p>
+  </div>`;
+
+function blankDraft(key) {
+  return { key, id: uid(), number: nextNumber(), title: '', offence: '', status: 'Open', date: today(), time: nowTime(), location: '', summary: '', owner: meId,
+    visibility: 'private', sharedWith: [], people: [], vehicles: [], evidence: [], updates: [] };
+}
+
+function renderForm(mode) {
+  const d = draft;
+  const editing = mode === 'edit';
+  const review = mode === 'review';
+  const back = editing ? `#case-${d.id}` : review ? '#voice' : '#cases';
+  const title = { edit: 'Edit case', review: 'Check the details', new: 'New case' }[mode];
+  const missed = (key) => review && !d[key];
+  document.title = title;
+  $('#main').innerHTML = `
+    <form class="case-form" data-form="case" novalidate>
+      <a class="back always" href="${back}" ${review ? '' : 'data-action="cancel"'}>${ICON.back}${editing ? 'Back to case' : review ? 'Back to voice' : 'All cases'}</a>
+      <h1>${title}</h1>
+      ${review ? `<div class="notice"><p>Speech can be misheard. Check names, numbers and plates before you submit.</p>
+        <details><summary>What you said</summary><p>${esc(voice.text)}</p></details></div>` : ''}
+
+      <fieldset>
+        <legend>Case details</legend>
+        <div class="grid">
+          ${field('number', 'Case number', `<input id="f-number" class="num" data-bind="number" value="${esc(d.number)}" autocomplete="off" required>`)}
+          ${field('date', 'Date', `<input id="f-date" type="date" data-bind="date" value="${d.date}" max="${today()}" required>`, { missed: missed('date') })}
+          ${field('time', 'Time', `<input id="f-time" type="time" data-bind="time" value="${d.time}" required>`, { missed: missed('time') })}
+          ${field('title', 'Title', `<input id="f-title" data-bind="title" value="${esc(d.title)}" placeholder="Pharmacy break-in on Alder Street" autocomplete="off" required>`, { cls: 'wide', missed: missed('title') })}
+          ${field('location', 'Location', `<input id="f-location" data-bind="location" value="${esc(d.location)}" placeholder="Address, junction or landmark" autocomplete="off" required>
+            ${HOSTED ? '' : `<button type="button" class="text-btn" data-action="locate">${ICON.pin}Use my location</button>`}`, { cls: 'span2', missed: missed('location'), match: matchHint('place', d.location) })}
+          ${field('offence', 'Offence', `<select id="f-offence" data-bind="offence"><option value="">Choose one</option>${OFFENCES.map((o) => `<option ${o === d.offence ? 'selected' : ''}>${o}</option>`).join('')}</select>`, { optional: true })}
+          ${field('summary', 'Summary', `<textarea id="f-summary" data-bind="summary" rows="4" placeholder="What happened, in a few sentences">${esc(d.summary)}</textarea>`, { cls: 'wide', optional: true })}
+        </div>
+      </fieldset>
+
+      <fieldset><legend>People involved</legend><div id="people-editor" class="editor"></div></fieldset>
+      <fieldset><legend>Vehicles</legend><div id="vehicles-editor" class="editor"></div></fieldset>
+      <fieldset><legend>Evidence</legend><div id="evidence-editor" class="editor"></div></fieldset>
+
+      <div class="form-bar">
+        <a class="btn" href="${editing ? back : '#cases'}" data-action="cancel">${review ? 'Discard' : 'Cancel'}</a>
+        <button type="submit" class="btn primary">${editing ? 'Save changes' : 'Submit case'}</button>
+      </div>
+    </form>`;
+  renderEditors();
+}
+
+const itemInput = (list, item, key, attrs = '') =>
+  `<input id="f-${item.id}-${key}" data-list="${list}" data-item="${item.id}" data-key="${key}" value="${esc(item[key])}" autocomplete="off" ${attrs}>`;
+const itemText = (list, item, key, hint) =>
+  `<textarea id="f-${item.id}-${key}" data-list="${list}" data-item="${item.id}" data-key="${key}" rows="2" placeholder="${hint}">${esc(item[key])}</textarea>`;
+const removeBtn = (list, item, name) =>
+  `<button type="button" class="link" data-action="remove-item" data-list="${list}" data-id="${item.id}" aria-label="Remove ${esc(name)}">Remove</button>`;
+
+function renderEditors(focusId) {
+  $('#people-editor').innerHTML = ROLES.map((r) => {
+    const people = draft.people.filter((p) => p.role === r.key);
+    return `<section class="role-edit role-${r.key}">
+      <header><h2>${r.many}<span class="count">${people.length}</span></h2>
+        <button type="button" class="btn" data-action="add-item" data-list="people" data-role="${r.key}">Add ${r.one}</button></header>
+      ${people.map((p) => `<div class="person" role="group" aria-label="${r.one}">
+        ${field(`${p.id}-name`, 'Name', itemInput('people', p, 'name', `required placeholder="${r.key === 'suspect' ? 'Unidentified, if not known' : 'Full name'}"`), { match: matchHint('name', p.name) })}
+        ${field(`${p.id}-phone`, 'Phone', itemInput('people', p, 'phone', 'type="tel"'), { optional: true, match: matchHint('phone', p.phone) })}
+        ${field(`${p.id}-dob`, 'Date of birth', itemInput('people', p, 'dob', `type="date" max="${today()}"`), { optional: true })}
+        ${field(`${p.id}-notes`, r.key === 'suspect' ? 'Description' : r.key === 'witness' ? 'Statement notes' : 'Notes', itemText('people', p, 'notes', r.hint), { cls: 'wide', optional: true })}
+        ${removeBtn('people', p, p.name || r.one)}</div>`).join('')}
+    </section>`;
+  }).join('');
+  $('#vehicles-editor').innerHTML = `${draft.vehicles.map((v) => `<div class="person" role="group" aria-label="Vehicle">
+      ${field(`${v.id}-plate`, 'Plate', itemInput('vehicles', v, 'plate', 'class="num" autocapitalize="characters" placeholder="Full or partial"'), { match: matchHint('plate', v.plate) })}
+      ${field(`${v.id}-make`, 'Make and model', itemInput('vehicles', v, 'make', 'placeholder="Ford pickup"'), { optional: true })}
+      ${field(`${v.id}-colour`, 'Colour', itemInput('vehicles', v, 'colour'), { optional: true })}
+      ${field(`${v.id}-notes`, 'Notes', itemText('vehicles', v, 'notes', 'Damage, direction of travel, whose it is'), { cls: 'wide', optional: true })}
+      ${removeBtn('vehicles', v, v.plate || 'vehicle')}</div>`).join('')}
+    <button type="button" class="btn add" data-action="add-item" data-list="vehicles">Add vehicle</button>`;
+  $('#evidence-editor').innerHTML = `${draft.evidence.map((e) => `<div class="person two" role="group" aria-label="Evidence item">
+      ${field(`${e.id}-label`, 'Item', itemInput('evidence', e, 'label', 'required placeholder="Broken padlock"'))}
+      ${field(`${e.id}-place`, 'Where it was found', itemInput('evidence', e, 'place', 'placeholder="By the east gate"'), { optional: true })}
+      <div class="photo wide">${e.photo ? `<img src="${esc(e.photo)}" alt="Photo of ${esc(e.label || 'this item')}">` : ''}
+        <label class="btn file">${ICON.camera}${e.photo ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" data-photo="${e.id}"></label></div>
+      ${removeBtn('evidence', e, e.label || 'item')}</div>`).join('')}
+    <button type="button" class="btn add" data-action="add-item" data-list="evidence">Add evidence</button>`;
+  if (focusId) $(`#f-${focusId}-name, #f-${focusId}-plate, #f-${focusId}-label`)?.focus();
+}
+
+/* ---------- voice ---------- */
+const HOSTED = Boolean(window.claude); // on a claude.ai link, which blocks location
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const EXAMPLE = 'New case. Burglary at 40 Foundry Lane yesterday at 11:30 pm. Victim is Gareth Doyle, phone 555-0151. Witness Nora Whelan, phone number 555-0147, saw a white van leave with its lights off. Suspect is unidentified, tall, wearing a dark green jacket. Vehicle is a white van, plate KLT 2847. Evidence is a broken padlock found by the east gate.';
+const voice = { text: '', interim: '', listening: false, rec: null, message: '', built: null, removed: [], demo: null, undo: [] };
+const keepVoice = () => { try { sessionStorage.setItem('blotter-voice', voice.text); } catch { /* not kept */ } };
+try { voice.text = sessionStorage.getItem('blotter-voice') || ''; } catch { /* nothing kept */ }
+
+// Hosted pages offer their own speech-to-text in some browsers. Use it when it is there.
+let dictation = null;
+window.claude?.use?.('dictation').then((d) => {
+  if (!d) return;
+  dictation = d;
+  d.onPartial(({ text }) => { if (voice.listening && voice.hosted) { voice.interim = text; paintVoice(); } });
+  d.onFinal(({ text }) => { if (voice.listening && voice.hosted) { voice.interim = ''; addSpeech(text); paintVoice(); } });
+  d.onState(({ state }) => { if (state === 'listening') voice.live = true; else if (state === 'idle' && voice.live && voice.listening && voice.hosted) stopListening(); });
+}).catch(() => {});
+
+function resetVoice() { stopListening(); Object.assign(voice, { text: '', interim: '', message: '', built: null, removed: [], undo: [] }); keepVoice(); }
+
+function renderVoice() {
+  document.title = 'Speak a case';
+  $('#main').innerHTML = `<div class="voice">
+    <a class="back always" href="#cases">${ICON.back}All cases</a>
+    <div class="voice-cols">
+      <section>
+        <h1>Say what happened</h1>
+        <p class="voice-help">Say what it is, where and when. Then name each person: "Witness Sam Lee, phone 555-0123." Say "scratch that" to undo.</p>
+        <label class="visually-hidden" for="voice-text">What you said</label>
+        <textarea id="voice-text" rows="5" placeholder="Your words appear here. You can also type.">${esc(voice.text)}</textarea>
+        <p class="interim" id="interim" aria-hidden="true"></p>
+        <button type="button" class="text-btn" data-action="voice-example" id="example-btn">Play an example</button>
+      </section>
+      <section class="heard" aria-labelledby="heard-h"><h2 id="heard-h">Filled in so far</h2><dl id="heard"></dl></section>
+    </div>
+    <div class="dock">
+      <button type="button" class="btn" data-action="voice-clear">Clear</button>
+      <button type="button" class="mic" id="mic" data-action="mic"></button>
+      <button type="button" class="btn primary" data-action="voice-review" id="review-btn">Review</button>
+      <p id="mic-status" role="status"></p>
+    </div>
+  </div>`;
+  paintVoice();
+}
+
+function paintVoice() {
+  keepVoice();
+  if (!$('#mic')) return;
+  const all = `${voice.text} ${applyScratch(voice.interim)}`.trim();
+  const p = parseDictation(all);
+  $('.voice').classList.toggle('has-text', Boolean(all));
+  $('#interim').textContent = voice.interim;
+  $('#mic').innerHTML = voice.listening ? ICON.stop : ICON.mic;
+  $('#mic').classList.toggle('on', voice.listening);
+  $('#mic').setAttribute('aria-label', voice.listening ? 'Stop listening' : 'Start listening');
+  $('#mic-status').textContent = voice.message || (voice.listening ? 'Listening. Tap to stop.' : voice.text ? 'Tap to add more.' : 'Tap to speak.');
+  $('#review-btn').disabled = !all;
+  $('#example-btn').hidden = Boolean(all) && !voice.demo;
+  const who = (role) => p.people.filter((x) => x.role === role).map((x) => esc([x.name || 'Name not heard', x.phone].filter(Boolean).join(', '))).join('<br>');
+  const rows = [
+    ['What', esc(p.offence || p.title)], ['Where', esc(p.location)],
+    ['When', p.date || p.time ? esc([p.date && shortDate(p.date), p.time || 'time not heard'].filter(Boolean).join(', ')) : ''],
+    ...ROLES.map((r) => [r.many, who(r.key), `role-${r.key}`]),
+    ['Vehicles', p.vehicles.map((v) => esc([v.plate, [v.colour, v.make].filter(Boolean).join(' ')].filter(Boolean).join(', '))).join('<br>')],
+    ['Evidence', p.evidence.map((e) => esc(e.label)).join('<br>')],
+  ];
+  const count = links({ id: '', ...p }).length;
+  $('#heard').innerHTML = rows.map(([k, v, cls]) => `<div class="${v ? `got ${cls || ''}` : ''}"><dt>${k}</dt><dd>${v || 'Not heard yet'}</dd></div>`).join('')
+    + (count ? `<div class="got link-row"><dt>Links</dt><dd>${count === 1 ? '1 other case shares' : `${count} other cases share`} a detail</dd></div>` : '');
+}
+
+/* Drops the phrase before each "scratch that": back to the last sentence or the last person, vehicle or item. */
+function applyScratch(text) {
+  let s = text;
+  for (let m; (m = s.match(/[\s,.]*\bscratch that\b[.,!]?\s*/i));) {
+    const before = s.slice(0, m.index);
+    const starts = MARKERS.flatMap(([, re]) => [...before.matchAll(re)].map((x) => x.index));
+    const cutAt = Math.max(0, before.search(/[.!?][^.!?]*$/) + 1, ...starts);
+    s = `${before.slice(0, cutAt).trim()} ${s.slice(m.index + m[0].length)}`.trim();
+  }
+  return s;
+}
+
+function addSpeech(chunk) {
+  const said = chunk.trim();
+  if (!said) return;
+  if (/^scratch that[.!]?$/i.test(said)) {
+    if (voice.undo.length) voice.text = voice.undo.pop();
+  } else {
+    const finished = /\b(?:i'm done|that's all|review (?:the )?case)[.!]?$/i;
+    const words = applyScratch(said.replace(finished, '')).trim();
+    if (words) { voice.undo.push(voice.text); voice.text = `${voice.text} ${words}`.trim(); }
+    if (finished.test(said) && voice.text) { startReview(); return; }
+  }
+  if ($('#voice-text')) $('#voice-text').value = voice.text;
+}
+
+async function startListening() {
+  if (dictation) {
+    Object.assign(voice, { listening: true, hosted: true, live: false, message: '' });
+    const started = dictation.start(); // must run straight from the tap
+    paintVoice();
+    try { await started; } catch (e) {
+      const refused = /not_granted/.test(`${e?.code} ${e?.message}`);
+      if (refused) dictation = null;
+      voice.message = refused ? 'Voice input was not allowed. Type instead.' : 'Voice input did not start. Tap to try again, or type instead.';
+      stopListening();
+    }
+    return;
+  }
+  if (!Recognition) {
+    voice.message = 'This browser has no voice input. Type instead, or use Chrome or Safari.';
+    paintVoice(); $('#voice-text').focus(); return;
+  }
+  const rec = new Recognition();
+  const lang = navigator.language || 'en-US';
+  rec.lang = /^en/i.test(lang) ? lang : 'en-US';
+  rec.interimResults = true;
+  // Android repeats earlier phrases in continuous mode, so restart per phrase there.
+  rec.continuous = !/android/i.test(navigator.userAgent);
+  voice.rec = rec; voice.listening = true; voice.message = '';
+  paintVoice();
+  try {
+    // Keep audio on the device when the browser can.
+    if (await Recognition.available?.({ langs: [rec.lang], processLocally: true }) === 'available') rec.processLocally = true;
+  } catch { /* older API: use the browser's default */ }
+  if (voice.rec !== rec) return;
+  let confirmed = 0;
+  rec.onresult = (e) => {
+    if (voice.rec !== rec) return;
+    voice.interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) { if (i >= confirmed) { confirmed = i + 1; addSpeech(e.results[i][0].transcript); } } else voice.interim += e.results[i][0].transcript;
+    }
+    paintVoice();
+  };
+  rec.onerror = (e) => {
+    if (voice.rec !== rec || e.error === 'no-speech' || e.error === 'aborted') return;
+    voice.message = { 'not-allowed': HOSTED ? 'Voice is not available here. In the Claude app, open this link in Safari or Chrome instead. You can also type.' : 'The microphone is blocked. Allow it in your browser settings, or type instead.', 'service-not-allowed': navigator.standalone ? 'Voice does not work from the Home Screen icon. Open Blotter in Safari, or type instead.' : 'Voice input is off. On iPhone, turn on Dictation in Settings, General, Keyboard. You can also type.',
+      'audio-capture': 'No microphone found. Type instead.', network: 'Voice input needs a connection. Type instead, or try again.' }[e.error] || 'Voice input stopped. Try again, or type instead.';
+    stopListening();
+  };
+  rec.onend = () => { confirmed = 0; if (voice.rec === rec && voice.listening) { try { rec.start(); } catch { stopListening(); } } };
+  try { rec.start(); } catch { voice.message = 'Voice input could not start. Type instead.'; stopListening(); }
+}
+
+function stopListening() {
+  const rec = voice.rec;
+  clearInterval(voice.demo); voice.demo = null;
+  // Keep words that were heard but not yet confirmed.
+  if (voice.interim) { const rest = voice.interim; voice.interim = ''; voice.undo.push(voice.text); voice.text = `${voice.text} ${applyScratch(rest)}`.trim(); if ($('#voice-text')) $('#voice-text').value = voice.text; }
+  if (voice.hosted) dictation?.stop()?.catch?.(() => {});
+  Object.assign(voice, { rec: null, listening: false, hosted: false, live: false });
+  try { rec?.abort(); } catch { /* already stopped */ }
+  paintVoice();
+}
+
+function startReview() {
+  stopListening();
+  if (voice.built !== voice.text || draft?.key !== 'review') {
+    const old = draft?.key === 'review' ? draft : null;
+    const p = parseDictation(voice.text);
+    const d = old || { ...blankDraft('review'), touched: [] };
+    ['number', 'title', 'offence', 'date', 'time', 'location', 'summary'].forEach((k) => {
+      if (!d.touched.includes(k)) d[k] = p[k] || (k === 'number' ? nextNumber() : '');
+    });
+    // Going back to say more must not undo corrections made on the review screen.
+    for (const list of ['people', 'vehicles', 'evidence']) {
+      const before = d[list];
+      const said = p[list].map((item, i) => ({ id: `i${uid()}`, vkey: `${list}${i}`, ...(list === 'evidence' ? { photo: '', custody: [] } : {}), ...item }))
+        .filter((x) => !voice.removed.includes(x.vkey))
+        .map((x) => before.find((b) => b.vkey === x.vkey && b.touched) || x);
+      d[list] = [...said, ...before.filter((b) => !b.vkey)];
+    }
+    draft = d;
+    voice.built = voice.text;
+  }
+  go('#review');
+}
+
+async function shrinkPhoto(file) {
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * scale), height: Math.round(img.height * scale) });
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', .7);
+}
+
+/* Shared by the form and the share dialog. `scope` keeps the radio groups apart. */
+function accessEditor(target, scope) {
+  return `
+    <div class="choices" role="radiogroup" aria-label="Who can see this case">
+      ${VISIBILITY.map((v) => `<label class="choice"><input type="radio" name="vis-${scope}" value="${v.key}" ${v.key === target.visibility ? 'checked' : ''}>
+        <span><strong>${v.label}</strong><small>${v.help}</small></span></label>`).join('')}
+    </div>
+    <div class="picker" ${target.visibility === 'officers' ? '' : 'hidden'}>
+      <label class="visually-hidden" for="find-${scope}">Find an officer</label>
+      <input id="find-${scope}" type="search" data-find placeholder="Find by name, badge or unit" autocomplete="off">
+      <ul>${OFFICERS.filter((o) => o.id !== target.owner).map((o) => `<li data-text="${esc(`${o.name} ${o.rank} ${o.badge} ${o.unit}`.toLowerCase())}"><label>
+        <input type="checkbox" value="${o.id}" ${target.sharedWith.includes(o.id) ? 'checked' : ''}>
+        ${avatar(o)}<span><strong>${esc(o.name)}</strong><small>${esc(o.rank)}, badge ${o.badge}, ${esc(o.unit)}</small></span></label></li>`).join('')}</ul>
+      <p class="none" data-nomatch hidden>No officer matches that.</p>
+    </div>
+    <p class="error" data-access-error id="access-error-${scope}" tabindex="-1"></p>`;
+}
+const readAccess = (root) => {
+  const visibility = $('input[type=radio]:checked', root).value;
+  return { visibility, sharedWith: visibility === 'officers' ? $$('input[type=checkbox]:checked', root).map((i) => i.value) : [] };
+};
+function checkAccess(root) {
+  const a = readAccess(root);
+  const bad = a.visibility === 'officers' && !a.sharedWith.length;
+  $('[data-access-error]', root).textContent = bad ? 'Choose at least one officer, or pick "Only me".' : '';
+  return !bad;
+}
+
+function setError(name, message) {
+  const input = $(`#f-${name}`);
+  if (!input) return;
+  $(`#e-${name}`).textContent = message || '';
+  input.setAttribute('aria-invalid', String(Boolean(message)));
+  if (message) input.setAttribute('aria-describedby', `e-${name}`); else input.removeAttribute('aria-describedby');
+}
+
+function submitCase() {
+  const d = draft;
+  const isNew = d.key === 'new' || d.key === 'review';
+  const problems = [];
+  const check = (name, message) => { setError(name, message); if (message) problems.push(name); };
+  const number = d.number.trim();
+  const clash = number && cases.some((c) => c.id !== d.id && c.number.toLowerCase() === number.toLowerCase());
+  check('number', !number ? 'Enter a case number.' : clash ? 'Another case already uses this number.' : '');
+  const future = d.date && d.time && new Date(`${d.date}T${d.time}`) > new Date();
+  check('date', !d.date ? 'Enter the date it happened.' : d.date > today() ? 'The date is in the future.' : '');
+  check('time', !d.time ? 'Enter the time.' : future && d.date === today() ? 'The time is in the future.' : '');
+  check('title', d.title.trim() ? '' : 'Give the case a short title.');
+  check('location', d.location.trim() ? '' : 'Enter where it happened.');
+  ROLES.forEach((r) => d.people.filter((p) => p.role === r.key).forEach((p) =>
+    check(`${p.id}-name`, p.name.trim() ? '' : 'Enter a name, or "Unidentified".')));
+  d.vehicles.forEach((v) => check(`${v.id}-plate`, `${v.plate}${v.make}${v.colour}`.trim() ? '' : 'Enter a plate, or describe the vehicle.'));
+  d.evidence.forEach((e) => check(`${e.id}-label`, e.label.trim() ? '' : 'Say what the item is.'));
+  if (problems.length) return $(`#f-${problems[0]}`).focus();
+
+  const { key, touched, ...rest } = d;
+  const clean = (list) => list.map(({ vkey, touched: t, ...item }) => item);
+  const record = { ...rest, number, title: d.title.trim(), location: d.location.trim(), summary: d.summary.trim(),
+    people: clean(d.people), vehicles: clean(d.vehicles),
+    evidence: clean(d.evidence).map((e) => ({ ...e, custody: e.custody.length ? e.custody : [{ by: meId, to: meId, date: today(), time: nowTime(), text: '' }] })) };
+  touch(record);
+  const i = cases.findIndex((c) => c.id === record.id);
+  if (i < 0) cases.push(record); else cases[i] = record;
+  save();
+  draft = null;
+  resetVoice();
+  filter = 'all'; query = ''; $('#search').value = '';
+  history.replaceState(null, '', `#case-${record.id}`);
+  render();
+  if (isNew) openShare(record.id, true); else toast('Changes saved.');
+}
+
+/* ---------- share dialog ---------- */
+function openShare(id, created) {
+  const c = cases.find((x) => x.id === id);
+  const dlg = $('#share-dialog');
+  dlg.innerHTML = `<form data-form="share" data-id="${id}">
+    <h1 id="share-title">${created ? 'Case submitted. Who should see it?' : `Share case ${esc(c.number)}`}</h1>
+    <div class="dialog-body">${accessEditor(c, 'share')}</div>
+    <div class="dialog-bar">
+      <button type="button" class="btn" data-action="close-share">${created ? 'Not now' : 'Cancel'}</button>
+      <button type="submit" class="btn primary">Save sharing</button>
+    </div></form>`;
+  dlg.showModal();
+  $('input[type=radio]:checked', dlg).focus();
+}
+
+/* ---------- events ---------- */
+const actions = {
+  skip(el, e) { e.preventDefault(); $('#main').focus(); },
+  theme() {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('blotter-theme', next); } catch { /* not saved */ }
+    renderChrome();
+  },
+  switch(el) {
+    meId = el.dataset.id;
+    store.set('blotter-me', meId);
+    $('#account-menu').hidePopover();
+    draft = null; resetVoice(); filter = 'all';
+    go('#cases');
+    toast(`Viewing as ${fullTitle(officer(meId))}.`);
+  },
+  reset() {
+    const before = cases;
+    cases = sampleCases(); save(); for (const k in seen) delete seen[k]; store.set('blotter-seen', seen);
+    $('#account-menu').hidePopover();
+    draft = null; resetVoice(); go('#cases');
+    toast('Sample cases restored.', () => { cases = before; save(); render(); });
+  },
+  filter(el) {
+    filter = el.dataset.key;
+    if (route().view === 'case' && matchMedia('(min-width: 60rem)').matches) history.replaceState(null, '', '#cases');
+    render();
+    $(`[data-action=filter][data-key=${filter}]`).focus();
+  },
+  clear() { query = ''; $('#search').value = ''; render(); $('#search').focus(); },
+  share(el) { openShare(el.dataset.id); },
+  'close-share'() { $('#share-dialog').close(); },
+  cancel() { draft = null; resetVoice(); },
+  'add-item'(el) {
+    const { list, role } = el.dataset;
+    const item = { id: `i${uid()}`, ...{ people: { role, name: '', dob: '', phone: '', notes: '' }, vehicles: { plate: '', make: '', colour: '', notes: '' }, evidence: { label: '', place: '', photo: '', custody: [] } }[list] };
+    draft[list].push(item);
+    renderEditors(item.id);
+  },
+  'remove-item'(el) {
+    const { list, id } = el.dataset;
+    const i = draft[list].findIndex((x) => x.id === id);
+    const [item] = draft[list].splice(i, 1);
+    const owner = draft;
+    if (item.vkey) voice.removed.push(item.vkey);
+    renderEditors();
+    $(`[data-action=add-item][data-list=${list}]${item.role ? `[data-role=${item.role}]` : ''}`).focus();
+    const name = item.name || item.plate || item.make || item.label;
+    if (name || item.notes || item.phone || item.photo) {
+      toast(`${name || 'Item'} removed.`, () => {
+        if (draft !== owner) return;
+        voice.removed = voice.removed.filter((k) => k !== item.vkey);
+        draft[list].splice(i, 0, item);
+        renderEditors(item.id);
+      });
+    }
+  },
+  locate(el) {
+    if (!navigator.geolocation) return toast('This browser cannot share a location.');
+    el.disabled = true;
+    const done = (message) => { el.disabled = false; if (message) toast(message); };
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      done();
+      const input = $('#f-location');
+      if (!input) return;
+      input.value = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)} (within ${Math.round(coords.accuracy)} m)`;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, () => done('Your location is not available. Check that location access is allowed.'), { enableHighAccuracy: true, timeout: 10000 });
+  },
+  mic() {
+    if (voice.listening || voice.demo) stopListening(); else startListening();
+  },
+  'voice-clear'() {
+    const before = voice.text;
+    if (voice.interim) stopListening();
+    const kept = draft?.key === 'review' ? draft : null;
+    resetVoice();
+    draft = null;
+    renderVoice(); $('#mic').focus();
+    if (before) toast('Cleared.', () => { voice.text = before; draft = kept; voice.built = kept ? before : null; if (route().view === 'voice') renderVoice(); });
+  },
+  'voice-review'() { startReview(); },
+  'voice-example'() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { voice.text = EXAMPLE; return renderVoice(); }
+    const words = EXAMPLE.split(' ');
+    let n = 0;
+    voice.message = 'Playing an example.';
+    voice.demo = setInterval(() => {
+      voice.text = words.slice(0, ++n).join(' ');
+      const box = $('#voice-text');
+      if (box) { box.value = voice.text; box.scrollTop = box.scrollHeight; }
+      if (n >= words.length) { voice.message = ''; stopListening(); } else paintVoice();
+    }, 90);
+  },
+};
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (el && el.tagName !== 'SELECT') actions[el.dataset.action]?.(el, e);
+});
+
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'search') {
+    query = t.value;
+    if (route().view === 'case') history.replaceState(null, '', '#cases');
+    lastHash = location.hash;
+    document.body.dataset.view = 'list';
+    renderList(); renderDetail('');
+  } else if (t.dataset.bind) {
+    draft[t.dataset.bind] = t.value;
+    draft.touched?.push(t.dataset.bind);
+    if (t.dataset.bind === 'location') $('#m-location').textContent = matchHint('place', t.value);
+    if (t.value) t.closest('.field').querySelector('.missed')?.remove();
+    if (t.getAttribute('aria-invalid') === 'true' && t.value.trim()) setError(t.dataset.bind, '');
+  } else if (t.id === 'voice-text') {
+    voice.text = t.value; voice.message = ''; voice.undo = [];
+    if (voice.demo) { clearInterval(voice.demo); voice.demo = null; }
+    paintVoice();
+  } else if (t.dataset.item) {
+    const { list, item: id, key } = t.dataset;
+    const item = draft[list].find((x) => x.id === id);
+    item[key] = t.value; item.touched = true;
+    if (NORM[key]) $(`#m-${id}-${key}`).textContent = matchHint(key, t.value);
+    if (t.value.trim()) setError({ people: `${id}-name`, vehicles: `${id}-plate`, evidence: `${id}-label` }[list], list === 'people' && !item.name.trim() ? $(`#e-${id}-name`).textContent : list === 'evidence' && !item.label.trim() ? $(`#e-${id}-label`).textContent : '');
+  } else if ('find' in t.dataset) {
+    const q = t.value.trim().toLowerCase();
+    const root = t.closest('.picker');
+    let any = false;
+    $$('li', root).forEach((li) => { li.hidden = !li.dataset.text.includes(q); any ||= !li.hidden; });
+    $('[data-nomatch]', root).hidden = any;
+  }
+});
+
+document.addEventListener('change', async (e) => {
+  const t = e.target;
+  if (t.dataset.photo) {
+    const item = draft.evidence.find((x) => x.id === t.dataset.photo);
+    const owner = draft;
+    try {
+      item.photo = await shrinkPhoto(t.files[0]); item.touched = true;
+      if (draft === owner && $('#evidence-editor')) renderEditors(item.id);
+    } catch { toast('That photo could not be read. Try another one.'); }
+    return;
+  }
+  if (t.dataset.action === 'status') {
+    const c = cases.find((x) => x.id === t.dataset.id);
+    c.status = t.value; touch(c);
+    save(); renderList();
+    toast(`Status set to ${t.value.toLowerCase()}.`);
+  } else if (t.closest('.choices, .picker') && !('find' in t.dataset)) {
+    const root = t.closest('.dialog-body');
+    const access = readAccess(root);
+    $('.picker', root).hidden = access.visibility !== 'officers';
+    if (access.visibility !== 'officers' || access.sharedWith.length) $('[data-access-error]', root).textContent = '';
+  }
+});
+
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  e.preventDefault();
+  if (form.dataset.form === 'case') submitCase();
+  if (form.dataset.form === 'share') {
+    const body = $('.dialog-body', form);
+    if (!checkAccess(body)) return $('[data-find]', body).focus();
+    const c = cases.find((x) => x.id === form.dataset.id);
+    Object.assign(c, readAccess(body)); touch(c);
+    save();
+    $('#share-dialog').close();
+    render();
+    toast(accessText(c));
+    $('[data-action=share]')?.focus();
+  }
+  if (form.dataset.form === 'custody') {
+    const to = form.elements.to.value;
+    const c = cases.find((x) => x.id === form.dataset.id);
+    const item = c.evidence.find((x) => x.id === form.dataset.ev);
+    item.custody.push({ by: holderOf(item, c), to, date: today(), time: nowTime(), text: form.elements.why.value.trim() });
+    touch(c); save(); render();
+    const box = $(`details[data-ev="${item.id}"]`);
+    box.open = true; $('summary', box).focus();
+    toast(`${item.label} is now held by ${officer(to).name}.`);
+  }
+  if (form.dataset.form === 'update') {
+    const text = form.elements.text.value.trim();
+    if (!text) return form.elements.text.focus();
+    const c = cases.find((x) => x.id === form.dataset.id);
+    c.updates.push({ by: meId, date: today(), time: nowTime(), text }); touch(c);
+    save();
+    render();
+    toast('Update posted.');
+  }
+});
+
+// Click-outside for browsers without <dialog closedby>.
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const dlg = $('#share-dialog');
+  const outside = (e) => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  let pressed = false;
+  dlg.addEventListener('pointerdown', (e) => { pressed = outside(e); });
+  dlg.addEventListener('pointerup', (e) => { if (pressed && outside(e)) dlg.close(); });
+}
+
+window.addEventListener('hashchange', render);
+new MutationObserver(renderChrome).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+const start = (kept) => {
+  if (kept?.draft) { draft = kept.draft; voice.built = kept.built; voice.removed = kept.removed || []; }
+  render();
+};
+window.claude?.hot?.snapshot?.(() => ({ draft, built: voice.built, removed: voice.removed }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
